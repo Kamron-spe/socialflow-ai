@@ -17,6 +17,11 @@
 .billing-plans { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
 @media (max-width: 1080px) { .billing-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .billing-plans { grid-template-columns: 1fr; } }
+.demo-phone .bubble { max-width: 86%; padding: 9px 12px; border-radius: 14px; font-size: 13px; }
+.demo-phone .bubble.demo-bubble { animation: demoBubbleIn 2s var(--ease) both; }
+@keyframes demoBubbleIn { 0% { opacity: 0; transform: translateY(14px) scale(.96); filter: blur(6px); } 60% { filter: blur(0); } 100% { opacity: 1; transform: none; filter: blur(0); } }
+.btn.is-loading { position: relative; color: transparent; }
+.btn.is-loading::after { content: ""; position: absolute; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
 `;
   if (!document.getElementById('pricing-css-inj')) {
     const st = document.createElement('style');
