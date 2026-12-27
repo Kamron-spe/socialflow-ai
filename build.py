@@ -25,6 +25,7 @@ order = [
     "06-pages-c.js",
     "07-pages-d.js",
     "08-boot-mock.js",
+    "09-pricing-css.js",
 ]
 
 missing_parts = [n for n in order if not (parts / n).exists()]
@@ -56,6 +57,8 @@ chunks_html = []
 for name in order:
     path = parts / name
     if not path.exists():
+        if name == '09-pricing-css.js':
+            continue
         raise SystemExit(f"qism topilmadi: {path}")
     chunks_html.append(path.read_text(encoding="utf-8"))
 html = "\n".join(chunks_html).rstrip()
