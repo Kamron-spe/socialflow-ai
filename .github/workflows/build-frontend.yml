@@ -1,0 +1,32 @@
+name: Build frontend
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild socialflow-ai.html from payload
+        run: |
+          set -e
+          cat payload/p*.b64 | tr -d '\n' | base64 -d | xz -d > socialflow-ai.html
+          rm -rf payload
+          sha256sum socialflow-ai.html
+      - name: Commit result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "build: build socialflow-ai.html"
+            git push
+          fi
