@@ -91,71 +91,85 @@ function landingView() {
         </div>
       </div>
       <div class="float-card f1"><div class="ic">${ic('message', 15)}</div><div><strong>Yangi izoh</strong><div class="small muted">“NARX kerak” — Direct yuborildi</div></div></div>
-      <div class="float-card f2"><div class="ic">${ic('video', 15)}</div><div><strong>Video tahlili</strong><div class="small muted">Ball: 8.4 / 10</div></div></div>
-      <div class="float-card f3"><div class="ic">${ic('users', 15)}</div><div><strong>Yangi mijoz</strong><div class="small muted">CRM’ga qo‘shildi</div></div></div>
+      <div class="float-card f2"><div class="ic">${ic('video', 15)}</div><div><strong>Video tahlili</strong><div class="small muted">Kalit so‘zlar topildi: 5 ta</div></div></div>
     </div>
   </section>
 
-  <section class="sect" id="imkoniyatlar">
-    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>Platforma imkoniyatlari</div><h2>Instagram bilan ishlash uchun to‘liq to‘plam</h2><p>Har bir video uchun alohida qoida, aqlli javoblar va haqiqiy natijalar.</p></div>
-    <div class="grid c3">
-      ${feature('camera', 'Instagram hisob markazi', 'Profil rasmi, obunachilar, postlar va Reels — barchasi bitta joyda, API ruxsati doirasida.')}
-      ${feature('video', 'Video tahlilchi', 'Akkauntdan yoki galereyadan video tanlang. AI mazmun, mavzu, CTA va tavsiyalarni beradi.')}
-      ${feature('bolt', 'Video avtomatlashtirish', 'Har bir Reels uchun alohida kalit so‘zlar, ommaviy izoh javobi va havolali Direct javobi.')}
-      ${feature('message', 'Comment → Direct', 'Izohdagi kalit so‘zni topib, ommaviy javob beradi va Direct’ga havola yuboradi.')}
-      ${feature('inbox', 'Aqlli xabarlar', 'Instagram Direct xabarlari, mijoz profili, AI javob takliflari va tezkor shablonlar.')}
-      ${feature('chart', 'Analitika va CRM', 'Lidlar, konversiya, eng yaxshi videolar va avtomatlashtirish statistikasi.' )}
-    </div>
-  </section>
-
-  <section class="sect" id="demolar">
-    <div class="sect-head reveal"><div class="eyebrow"><span class="dot"></span>Jonli namoyish</div><h2>Comment → Direct qanday ishlaydi</h2><p>Tugmani bosing va qadamlarni birma-bir ko‘ring.</p></div>
-    <div class="demo-shell">
-      <div class="demo-phone">
-        <div class="ph-head"><div class="avatar">DS</div><div class="grow"><div class="small" style="font-weight:700">dilnoza_store</div><div class="small muted">Reels · “Yangi kolleksiya”</div></div>${ic('video', 18)}</div>
-        <div class="ph-body" id="demo-body"><div class="bubble in">NARX kerak edi <div class="meta">@mijoz · hozir</div></div></div>
-        <button class="btn primary block" id="demo-run">Namoyishni boshlash</button>
-      </div>
-      <div class="demo-steps" id="demo-steps">
-        ${[['1', 'Kalit so‘z topildi', 'Izohda “NARX” so‘zi aniqlandi.'], ['2', 'Ommaviy javob', 'Izoh ostiga javob yuborildi.'], ['3', 'Direct xabar', 'Havola bilan shaxsiy xabar yuborildi.'], ['4', 'CRM yozuvi', 'Yangi mijoz lid sifatida saqlandi.']].map(s => `<div class="demo-step"><div class="n">${s[0]}</div><div><strong>${s[1]}</strong><div class="small muted">${s[2]}</div></div></div>`).join('')}
+  <section class="section" id="imkoniyatlar">
+    <div class="container">
+      <div class="section-head reveal"><div class="eyebrow">Imkoniyatlar</div><h2>Instagram biznesingiz uchun to‘liq avtomatlashtirish</h2><p>Har bir qadam — AI tomonidan boshqariladi, inson aralashuvisiz.</p></div>
+      <div class="grid g3">
+        ${feature('video', 'Video tahlilchi', 'Har bir Reels ni AI bilan tahlil qiling, kontekst va kalit so‘zlarni avtomatik chiqaring.')}
+        ${feature('message', 'Izohga avto-javob', 'Kalit so‘zga mos shablon bilan izohlarga sekundlar ichida javob yuboring.')}
+        ${feature('inbox', 'Smart Inbox', 'Barcha Direct va izohlarni bir joyda, mijoz holati bilan boshqaring.')}
+        ${feature('users', 'Mijozlar (CRM)', 'Har bir mijozni bosqichlar bo‘yicha kuzating va sotuvga olib boring.')}
+        ${feature('chart', 'Analitika', 'Javoblar, konversiya va video samaradorligini kuzating.')}
+        ${feature('shield', 'Xavfsiz va ishonchli', 'Meta Instagram API, OAuth, ma’lumotlar shifrlangan.')}
       </div>
     </div>
   </section>
 
-  <section class="sect" id="qanday">
-    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>4 qadam</div><h2>Qanday ishlaydi</h2><p>Hisobni ulang, videoni tanlang, qoidani yozing — tizim qolganini bajaradi.</p></div>
-    <div class="steps-grid">
-      ${[['01', 'Instagram ulash', 'Meta orqali rasmiy Instagram Login bilan Professional akkauntni ulang.'], ['02', 'Video tanlash', 'Akkauntdagi Reels yoki telefondagi videoni tanlang.'], ['03', 'Qoida yozish', 'Kalit so‘zlar, ommaviy javob va Direct havolasini kiriting.'], ['04', 'Natijani kuzatish', 'Statistika, lidlar va konversiyani panelda kuzatib boring.']].map(s => `<div class="step-card reveal"><div class="num">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('')}
+  <section class="section alt" id="demolar">
+    <div class="container">
+      <div class="section-head reveal"><div class="eyebrow">Namoyish</div><h2>Qanday ishlaydi — jonli namoyish</h2><p>Quyidagi demo orqali SocialFlow AI qanday ishlashini ko‘ring. “Namoyishni boshlash” tugmasini bosing.</p></div>
+      <div class="demo-wrap reveal">
+        <div class="demo-card">
+          <div class="demo-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">socialflow.ai — demo</div><div class="badge good" style="margin-left:auto">jonli</div></div>
+          <div class="demo-body" id="demo-body"></div>
+          <div class="demo-foot">
+            <div class="demo-steps" id="demo-steps">
+              <div class="demo-step"><span class="n">1</span>Izoh keladi</div>
+              <div class="demo-step"><span class="n">2</span>AI tahlil qiladi</div>
+              <div class="demo-step"><span class="n">3</span>Direct yuboriladi</div>
+              <div class="demo-step"><span class="n">4</span>Mijoz javob beradi</div>
+            </div>
+            <button class="btn primary" id="demo-run">Namoyishni boshlash</button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="sect" id="tariflar">
-    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>Tariflar</div><h2>Biznesingizga mos tarif</h2><p>Bepul tarifda boshlang, o‘sganingizda kengaytiring.</p></div>
-    <div class="grid c4">
-      ${SF.PLANS_PUBLIC.map((p, i) => `<div class="card plan ${i === 2 ? 'pop' : ''} reveal"><div class="row between"><strong>${p[0]}</strong>${i === 2 ? SF.badge('Ommabop', 'good') : ''}</div><div class="price">${p[1] === 'Bepul' || p[1] === '0' ? 'Bepul' : p[1]}</div><ul>${p[2].map(f => `<li>${f}</li>`).join('')}</ul><a class="btn ${i === 2 ? 'primary' : ''} mt" href="#/register">Tanlash</a></div>`).join('')}
+  <section class="section" id="qanday">
+    <div class="container">
+      <div class="section-head reveal"><div class="eyebrow">Qanday ishlaydi</div><h2>3 qadamda to‘liq avtomatlashtirish</h2></div>
+      <div class="grid g3">
+        <div class="card step reveal"><div class="n">1</div><h3>Instagram ulang</h3><p>OAuth orqali hisobingizni xavfsiz ulang.</p></div>
+        <div class="card step reveal"><div class="n">2</div><h3>Qoida yarating</h3><p>Video, kalit so‘z va javob shablonini tanlang.</p></div>
+        <div class="card step reveal"><div class="n">3</div><h3>Avtomatik ishga tushadi</h3><p>Har bir izohga AI javob beradi, Direct yuboradi.</p></div>
+      </div>
     </div>
   </section>
 
-  <section class="sect" id="savollar">
-    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>Savol-javob</div><h2>Ko‘p so‘raladigan savollar</h2></div>
-    <div class="col" style="max-width:820px;margin:0 auto">
-      ${[['Instagram qanday ulanadi?', 'Meta’ning rasmiy Instagram Login (OAuth) oqimi orqali. Tokenlar shifrlangan holda saqlanadi va brauzerda ko‘rinmaydi.'],
-        ['Video yaratib beradimi?', 'Yo‘q. Platforma video yaratmaydi — mavjud videoni tahlil qiladi va kontentni yaxshilash bo‘yicha tavsiya beradi.'],
-        ['Har bir video uchun alohida qoida kerakmi?', 'Ha. Har bir Reels uchun o‘z kalit so‘zlari, ommaviy javobi va Direct havolasi bo‘ladi.'],
-        ['Backend o‘zgaradimi?', 'Yo‘q. Faqat old qism yangilandi, mavjud API’lar ishlatiladi. Yetishmayotgan endpointlar hujjatlashtirilgan.'],
-        ['Ma’lumotlarim xavfsizmi?', 'Ha. Reklama uchun sotilmaydi, istalgan vaqtda o‘chirishingiz mumkin.']].map(f => `<details class="faq-item reveal"><summary>${f[0]}</summary><div class="faq-a">${f[1]}</div></details>`).join('')}
+  <section class="section alt" id="tariflar">
+    <div class="container">
+      <div class="section-head reveal"><div class="eyebrow">Tariflar</div><h2>Har bir biznes uchun tarif</h2><p>Bepul boshlang, kerak bo‘lsa keyinroq yangilang.</p></div>
+      <div class="grid g4" style="max-width:1100px;margin:0 auto">
+       ${SF.PLANS_PUBLIC.map((p, i) => `<div class="card plan ${i === 2 ? 'pop' : ''} reveal"><div class="row between"><strong>${p[0]}</strong>${i === 2 ? SF.badge('OMMABOP', 'good') : ''}</div><div class="price">${p[1] === 'Bepul' || p[1] === '0' ? 'Bepul' : p[1]}</div><ul>${p[2].map(f => `<li>${f}</li>`).join('')}</ul><a class="btn ${i === 2 ? 'primary' : ''} mt" href="#/register">Tanlash</a></div>`).join('')}
+      </div>
     </div>
   </section>
 
-  <section class="sect"><div class="cta-band"><h2>Bugun birinchi avtomatlashtirishni yarating</h2><p>Bepul tarifda sinab ko‘ring — karta talab qilinmaydi.</p><a class="btn primary lg" href="#/register">Bepul boshlash <span class="ar">${ic('arrowRight', 16)}</span></a></div></section>
+  <section class="section" id="savollar">
+    <div class="container">
+      <div class="section-head reveal"><div class="eyebrow">Savollar</div><h2>Tez-tez so‘raladigan savollar</h2></div>
+      <div class="faq">
+        <details class="reveal"><summary>Instagram API qanday ishlaydi?</summary><p>Meta Instagram Graph API orqali rasmiy va xavfsiz ulanish.</p></details>
+        <details class="reveal"><summary>Bepul tarifda qanday cheklovlar bor?</summary><p>Bepul tarifda 1 hisob, 3 qoida, 50 javob/oy. To‘liq imkoniyatlar uchun yangilang.</p></details>
+        <details class="reveal"><summary>Ma’lumotlarim xavfsizmi?</summary><p>Ha, barcha ma’lumotlar shifrlangan va Meta standartlariga mos.</p></details>
+        <details class="reveal"><summary>To‘lovni qanday amalga oshiraman?</summary><p>Stripe orqali xavfsiz to‘lov. Istalgan vaqtda bekor qilish mumkin.</p></details>
+      </div>
+    </div>
+  </section>
 
-  <footer class="footer"><div class="footer-grid">
-    <div>${SF.logo()}<p class="small mt">Instagram biznesingiz uchun aqlli avtomatlashtirish platformasi.</p></div>
-    <div><h4>Mahsulot</h4><a href="#imkoniyatlar">Imkoniyatlar</a><a href="#tariflar">Tariflar</a><a href="#/login">Kirish</a></div>
-    <div><h4>Yordam</h4><a href="#savollar">Savol-javob</a><a href="#/legal/privacy">Maxfiylik siyosati</a><a href="#/legal/terms">Foydalanish shartlari</a></div>
-    <div><h4>Kompaniya</h4><a href="#/legal/data-deletion">Ma’lumotni o‘chirish</a><a href="#/register">Ro‘yxatdan o‘tish</a></div>
-  </div><div class="footer-bottom"><span>© ${new Date().getFullYear()} SocialFlow AI. Barcha huquqlar himoyalangan.</span><span>O‘zbek tilida ishlaydi · Meta Instagram API</span></div></footer>
-  </div>`;
+  <footer class="foot">
+    <div class="container">
+      <div class="row between wrap"><div>${SF.logo()}<p class="small muted" style="margin-top:8px">Instagram avtomatlashtirish platformasi</p></div>
+      <div class="foot-links"><a href="#/legal/privacy">Maxfiylik</a><a href="#/legal/terms">Shartlar</a><a href="#/legal/dpa">DPA</a></div></div>
+      <div class="small muted" style="margin-top:16px;text-align:center">© 2026 SocialFlow AI. Barcha huquqlar himoyalangan.</div>
+    </div>
+  </footer>
+</div>`;
 }
 
 let demoBusy = false;
