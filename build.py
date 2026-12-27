@@ -62,6 +62,11 @@ for name in order:
         raise SystemExit(f"qism topilmadi: {path}")
     chunks_html.append(path.read_text(encoding="utf-8"))
 html = "\n".join(chunks_html).rstrip()
+# Inject responsive enhancements (small, separate file) before </style>
+_resp = root / "parts" / "01b-responsive.css"
+if _resp.exists():
+    _css = _resp.read_text(encoding="utf-8")
+    html = html.replace("</style>", _css + "\n  </style>", 1)
 if "/api/" not in html or "SF.render" not in html:
     raise SystemExit("yig'ilgan fayl kutilgan kodni o'z ichiga olmaydi")
 if not html.endswith("</html>"):
