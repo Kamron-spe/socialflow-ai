@@ -15,7 +15,12 @@ SF.render = async () => {
   const parts = seg.slice(1);
   SF.state.route = route;
 
-  if (route === '' || route === 'home') { root.innerHTML = landingView(); bindLanding(); document.title = 'SocialFlow AI — Instagram avtomatlashtirish'; return; }
+  const SECTIONS = ['imkoniyatlar', 'demolar', 'qanday', 'tariflar', 'savollar'];
+  if (route === '' || route === 'home' || SECTIONS.includes(route)) {
+    root.innerHTML = landingView(); bindLanding(); document.title = 'SocialFlow AI — Instagram avtomatlashtirish';
+    if (SECTIONS.includes(route)) { const t = document.getElementById(route); if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
+    return;
+  }
   if (route === 'login' || route === 'register' || route === 'forgot' || route === 'reset') {
     root.innerHTML = SF.authView(route, route === 'reset' ? parts[0] : '');
     document.title = (route === 'login' ? 'Kirish' : route === 'register' ? 'Ro‘yxatdan o‘tish' : 'Parolni tiklash') + ' — SocialFlow AI';
@@ -166,6 +171,15 @@ function bindLanding() {
   const b = document.getElementById('burger'), m = document.getElementById('mmenu');
   if (b && m) b.onclick = () => m.classList.toggle('open');
   if (m) m.querySelectorAll('a').forEach(a => a.addEventListener('click', () => m.classList.remove('open')));
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    const href = a.getAttribute('href') || '';
+    if (href.startsWith('#/') || href === '#') return;
+    a.addEventListener('click', (e) => {
+      const id = href.slice(1);
+      const target = document.getElementById(id);
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); try { history.replaceState(null, '', '#' + id); } catch (err) {} if (m) m.classList.remove('open'); }
+    });
+  });
   const run = document.getElementById('demo-run');
   if (run) run.onclick = () => runDemo();
   initReveals();
