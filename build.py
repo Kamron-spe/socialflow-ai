@@ -44,26 +44,15 @@ if not parts.is_dir() or not any(parts.glob("0*.js")) or missing_parts:
             name = pathlib.PurePosixPath(member.name).name
             if not name or name.startswith(".") or not member.isfile():
                 continue
-            src = tar.extractfile(member)
-            if src is None:
-                continue
             target = parts / name
             if target.exists():
+                continue
+            src = tar.extractfile(member)
+            if src is None:
                 continue
             target.write_bytes(src.read())
     print("manba bo'laklardan tiklandi ->", parts.name)
 
-order = [
-    "01-head.html",
-    "02-core.js",
-    "03-router-landing.js",
-    "04-pages-a.js",
-    "05-pages-b.js",
-    "06-pages-c.js",
-    "07-pages-d.js",
-    "08-boot-mock.js",
-    "09-pricing-css.js",
-]
 chunks_html = []
 for name in order:
     path = parts / name

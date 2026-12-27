@@ -38,7 +38,10 @@ SF.act.teamDel = (d) => SF.confirm('Bu xodimni jamoadan chiqarasizmi?', async ()
 });
 
 /* =================== TARIF VA TO‘LOV =================== */
+const BILL_BTN_LABEL = { free: 'Bepul boshlash', standard: 'Standardni tanlash', pro: 'Pro tarifini tanlash', max: 'Max tarifini tanlash' };
+const limTxt = (v) => (v === -1 ? 'cheklanmagan' : SF.num(v));
 ROUTES.billing = { title: 'Tarif va to‘lov', fn: async (pg) => {
+  SF.state.selectedPlan = null;
   const d = await SF.api('/api/billing');
   const sub = d.subscription || {};
   const can = ['owner', 'admin'].includes((SF.state.me || {}).role);
@@ -47,19 +50,33 @@ ROUTES.billing = { title: 'Tarif va to‘lov', fn: async (pg) => {
         <div class="small muted" style="margin-top:4px">${sub.status === 'active' ? 'Holat: faol' : 'Holat: ' + esc(sub.status || '—')}${sub.renews_at ? ' · Yangilanish: ' + esc(SF.dateShort(sub.renews_at)) : ''}</div></div>
       <div class="row">${can && sub && sub.status === 'active' ? (sub.cancelled ? `<button class="btn sm good" data-act="billResume">Tarifni tiklash</button>` : `<button class="btn sm danger" data-act="billCancel">Tarifni bekor qilish</button>`) : ''}${!can ? badge('faqat egasi uchun', 'warn') : ''}</div>
     </div><div class="small muted mt">${esc(d.note || '')}</div></div>
-  <div class="billing-plans">${(d.plans || []).map(p => `<div class="card plan ${SF.state.selectedPlan === p.code ? 'selected' : ''}" data-act="planSelect" data-code="${esc(p.code)}" style="cursor:pointer"><div class="row between"><strong>${esc(p.name)}</strong>${p.code === 'pro' ? badge('OMMABOP', 'violet') : (d.current === p.code ? badge('joriy', 'good') : '')}</div>
-    <div class="price">${money(p.price_uzs)}</div><div class="small muted">${esc(p.description || '')}</div>
+  <div class="billing-plans">${(d.plans || []).map(p => `<div class="card plan" data-act="planSelect" data-code="${esc(p.code)}">
+    <div class="row between"><strong>${esc(p.name)}</strong><div class="row" style="gap:6px">${p.code === 'pro' ? badge('OMMABOP', 'violet') : ''}${d.current === p.code ? badge('Joriy', 'info') : ''}${p.active === false ? badge('Noaktiv', 'bad') : ''}</div></div>
+    <div class="price">${money(p.price_uzs)}${p.price_uzs ? '<small>/oy</small>' : ''}</div>
+    <div class="small muted">${esc(p.description || '')}</div>
+    <div class="plan-limits">
+      <div class="kv"><span>Akkauntlar</span><strong>${limTxt(p.accounts)}</strong></div>
+      <div class="kv"><span>Kunlik avtomatik javoblar</span><strong>${limTxt(p.daily_replies)}</strong></div>
+      <div class="kv"><span>AI Q&A limiti</span><strong>${limTxt(p.ai_qa)}</strong></div>
+      <div class="kv"><span>Maxsus AI Action</span><strong>${limTxt(p.ai_actions)}</strong></div>
+      ${p.trial_days ? `<div class="kv"><span>Sinov muddati</span><strong>${SF.num(p.trial_days)} kun</strong></div>` : ''}
+    </div>
     <ul>${(p.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-    <button class="btn ${d.current === p.code ? '' : 'primary'} mt plan-cta" data-act="billChoose" data-code="${esc(p.code)}" ${(!can || d.current === p.code) ? 'disabled' : ''}>${d.current === p.code ? 'Joriy tarif' : ({free:'Bepul boshlash',standard:'Standardni tanlash',pro:'Pro tarifini tanlash',max:'Max tarifini tanlash'}[p.code] || 'Tanlash')}</button></div>`).join('')}</div>
+    <button class="btn ${d.current === p.code ? '' : 'primary'} plan-cta" data-act="billChoose" data-code="${esc(p.code)}" ${(!can || d.current === p.code || p.active === false) ? 'disabled' : ''}>${d.current === p.code ? 'Joriy tarif' : (BILL_BTN_LABEL[p.code] || 'Tanlash')}</button></div>`).join('')}</div>
   <div class="card mt"><h3>To‘lovlar tarixi</h3>${(d.payments || []).length ? `<div style="overflow:auto"><table class="tbl"><thead><tr><th>Sana</th><th>Tarif</th><th>Summa</th><th>Holat</th></tr></thead><tbody>
     ${d.payments.map(p => `<tr><td class="small">${esc(SF.date(p.created_at))}</td><td>${esc(p.plan_code)}</td><td>${money(p.amount)}</td><td>${p.status === 'paid' ? badge('to‘langan', 'good') : badge(p.status, 'warn')}</td></tr>`).join('')}
   </tbody></table></div>` : empty('To‘lov yo‘q', '')}</div>`;
 } };
+SF.act.planSelect = (d, el) => {
+  SF.state.selectedPlan = d.code;
+  document.querySelectorAll('.billing-plans .plan').forEach(c => c.classList.remove('selected'));
+  const card = el && el.closest ? el.closest('.plan') : null;
+  if (card) card.classList.add('selected');
+};
 SF.act.billChoose = (d) => SF.confirm('“' + d.code + '” tarifiga o‘tilsinmi? To‘lov sinov rejimida.', async () => {
   try { const r = await SF.api('/api/billing/subscribe', { method: 'POST', body: { plan_code: d.code } }); SF.toast(r.message || 'Tarif o‘zgardi'); SF.render(); }
   catch (e) { SF.toast(e.message, 'err'); }
 }, 'Tasdiqlash');
-SF.act.planSelect = (d) => { SF.state.selectedPlan = d.code; SF.render(); };
 SF.act.billCancel = () => SF.confirm('Tarif bekor qilinsinmi? Muddat tugagach faol bo‘lmaydi.', async () => {
   try { const r = await SF.api('/api/billing/cancel', { method: 'POST' }); SF.toast(r.message || 'Bekor qilindi'); SF.render(); } catch (e) { SF.toast(e.message, 'err'); }
 }, 'Bekor qilish');
@@ -195,7 +212,13 @@ ROUTES.admin = { title: 'Tizim paneli', fn: async (pg) => {
         <td><button class="btn sm" data-act="admUser" data-id="${u.id}" data-active="${u.is_active ? '1' : '0'}">${u.is_active ? 'Bloklash' : 'Faollashtirish'}</button></td></tr>`).join('')}</tbody></table></div></div>`;
     } else if (tab === 'plans') {
       const d = await SF.api('/api/admin/plans');
-      box.innerHTML = `<div class="grid c3">${(d.plans || []).map(p => `<div class="card"><div class="row between"><strong>${esc(p.name)}</strong>${p.active ? badge('faol', 'good') : badge('o‘chiq')}</div><div class="price">${money(p.price_uzs)}</div><div class="small muted">${esc(p.description || '')}</div><button class="btn sm mt" data-act="admPlan" data-code="${esc(p.code)}">Tahrirlash</button></div>`).join('')}</div>`;
+      box.innerHTML = `<div class="grid c2">${(d.plans || []).map(p => `<div class="card"><div class="row between"><strong>${esc(p.name)}</strong>${p.active ? badge('faol', 'good') : badge('o‘chiq')}</div><div class="price">${money(p.price_uzs)}</div><div class="small muted">${esc(p.description || '')}</div><div class="plan-limits">
+        <div class="kv"><span>Akkauntlar</span><strong>${SF.num(p.accounts)}</strong></div>
+        <div class="kv"><span>Kunlik javoblar</span><strong>${SF.num(p.daily_replies)}</strong></div>
+        <div class="kv"><span>AI Q&A</span><strong>${p.ai_qa === -1 ? 'cheklanmagan' : SF.num(p.ai_qa)}</strong></div>
+        <div class="kv"><span>Maxsus AI Action</span><strong>${p.ai_actions === -1 ? 'cheklanmagan' : SF.num(p.ai_actions)}</strong></div>
+        ${p.trial_days ? `<div class="kv"><span>Sinov muddati</span><strong>${SF.num(p.trial_days)} kun</strong></div>` : ''}
+      </div><button class="btn sm mt" data-act="admPlan" data-code="${esc(p.code)}">Tahrirlash</button></div>`).join('')}</div>`;
     } else if (tab === 'tickets') {
       const d = await SF.api('/api/admin/tickets');
       box.innerHTML = `<div class="card">${(d.tickets || []).length ? (d.tickets || []).map(t => `<div class="list-item row between"><div><strong class="small">${esc(t.subject)}</strong><div class="small muted">${esc(t.email || '')} · ${esc(SF.date(t.created_at))}</div></div>${t.status === 'answered' ? badge('javob', 'good') : badge('ochiq', 'warn')}</div>`).join('') : empty('Murojaat yo‘q', '')}</div>`;
@@ -218,12 +241,18 @@ SF.act.admPlan = async (d) => {
       <div class="grid c2"><div class="field"><label class="f">Narx (so‘m)</label><input name="price_uzs" type="number" value="${p.price_uzs || 0}"></div>
       <div class="field"><label class="f">Narx (dollar)</label><input name="price_usd" type="number" value="${p.price_usd || 0}"></div></div>
       <div class="field"><label class="f">Tavsif</label><input name="description" value="${esc(p.description || '')}"></div>
+      <div class="grid c2"><div class="field"><label class="f">Instagram akkauntlar</label><input name="accounts" type="number" value="${p.accounts || 0}"></div>
+      <div class="field"><label class="f">Kunlik avtomatik javoblar</label><input name="daily_replies" type="number" value="${p.daily_replies || 0}"></div></div>
+      <div class="grid c2"><div class="field"><label class="f">AI Q&A limiti (-1 = cheklanmagan)</label><input name="ai_qa" type="number" value="${p.ai_qa !== undefined ? p.ai_qa : 0}"></div>
+      <div class="field"><label class="f">Maxsus AI Action (-1 = cheklanmagan)</label><input name="ai_actions" type="number" value="${p.ai_actions !== undefined ? p.ai_actions : 0}"></div></div>
+      <div class="grid c2"><div class="field"><label class="f">Sinov muddati (kun)</label><input name="trial_days" type="number" value="${p.trial_days || 0}"></div>
+      <div class="field"><label class="f">Holat</label><select name="active"><option value="1" ${p.active !== false ? 'selected' : ''}>Faol</option><option value="0" ${p.active === false ? 'selected' : ''}>Noaktiv</option></select></div></div>
       <div class="field"><label class="f">Imkoniyatlar (har qatorda biri)</label><textarea name="features">${esc((p.features || []).join('\n'))}</textarea></div>
       <button class="btn primary">Saqlash</button></form>`);
   } catch (e) { SF.toast(e.message, 'err'); }
 };
 SF.form.admPlan = async (f, fd) => {
-  try { await SF.api('/api/admin/plans/' + f.dataset.code, { method: 'PUT', body: { name: fd.get('name'), price_uzs: Number(fd.get('price_uzs') || 0), price_usd: Number(fd.get('price_usd') || 0), description: fd.get('description'), features: String(fd.get('features') || '').split('\n').map(x => x.trim()).filter(Boolean) } }); SF.closeModal(); SF.toast('Saqlandi'); SF.render(); }
+  try { await SF.api('/api/admin/plans/' + f.dataset.code, { method: 'PUT', body: { name: fd.get('name'), price_uzs: Number(fd.get('price_uzs') || 0), price_usd: Number(fd.get('price_usd') || 0), description: fd.get('description'), accounts: Number(fd.get('accounts') || 0), daily_replies: Number(fd.get('daily_replies') || 0), ai_qa: Number(fd.get('ai_qa') || 0), ai_actions: Number(fd.get('ai_actions') || 0), trial_days: Number(fd.get('trial_days') || 0), active: fd.get('active') === '1', features: String(fd.get('features') || '').split('\n').map(x => x.trim()).filter(Boolean) } }); SF.closeModal(); SF.toast('Saqlandi'); SF.render(); }
   catch (e) { SF.toast(e.message, 'err'); }
 };
 })();
