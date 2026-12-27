@@ -1157,6 +1157,8 @@ function landingView() {
 }
 
 let demoBusy = false;
+let demoTimers = [];
+function clearDemoTimers() { demoTimers.forEach((t) => clearTimeout(t)); demoTimers = []; }
 function bindLanding() {
   const nav = document.getElementById('lnav');
   const onScroll = () => { if (nav) nav.classList.toggle('scrolled', window.scrollY > 8); };
@@ -1174,18 +1176,46 @@ function runDemo() {
   const btn = document.getElementById('demo-run');
   if (!steps.length || demoBusy) return;
   demoBusy = true;
-  if (btn) { btn.disabled = true; btn.textContent = 'Namoyish ketmoqda…'; }
-  if (body) body.innerHTML = '<div class="bubble in">NARX kerak edi<div class="meta">@mijoz · hozir</div></div>';
+  clearDemoTimers();
+  if (btn) { btn.disabled = true; btn.textContent = 'Yuklanmoqda…'; btn.classList.add('is-loading'); }
+  if (body) body.innerHTML = '';
   steps.forEach(s => s.classList.remove('on'));
-  const bubble = (html) => { if (body) { const d = document.createElement('div'); d.className = 'bubble out'; d.innerHTML = html; body.appendChild(d); body.scrollTop = body.scrollHeight; } };
-  const seq = [
-    () => steps[0] && steps[0].classList.add('on'),
-    () => { steps[1] && steps[1].classList.add('on'); bubble('Assalomu alaykum! Ma’lumotni Direct orqali yubordik.<div class="meta">dilnoza_store · avtomatik</div>'); },
-    () => { steps[2] && steps[2].classList.add('on'); bubble('Salom! Siz so‘ragan katalog: socialflow.ai/katalog<div class="meta">Direct · havola bilan</div>'); },
-    () => { steps[3] && steps[3].classList.add('on'); bubble('Rahmat! Sizga katalog yubordik.<div class="meta">mijoz</div>'); }
-  ];
-  seq.forEach((fn, i) => setTimeout(fn, 420 * (i + 1)));
-  setTimeout(() => { demoBusy = false; if (btn) { btn.disabled = false; btn.textContent = 'Yana ko‘rish'; } }, 2400);
+
+  const bubble = (html, cls) => {
+    if (!body) return;
+    const d = document.createElement('div');
+    d.className = 'bubble ' + (cls || 'out') + ' demo-bubble';
+    d.innerHTML = html;
+    body.appendChild(d);
+    body.scrollTop = body.scrollHeight;
+  };
+
+  // 0-2s: initial state and first message smooth entry
+  bubble('NARX kerak edi<div class="meta">@mijoz · hozir</div>', 'in');
+  if (steps[0]) steps[0].classList.add('on');
+
+  // 2-4s: second message
+  demoTimers.push(setTimeout(() => {
+    if (steps[1]) steps[1].classList.add('on');
+    bubble('Assalomu alaykum! Ma’lumotni Direct orqali yubordik.<div class="meta">dilnoza_store · avtomatik</div>', 'out');
+  }, 2000));
+
+  // 4-6s: third message
+  demoTimers.push(setTimeout(() => {
+    if (steps[2]) steps[2].classList.add('on');
+    bubble('Salom! Siz so‘ragan katalog: socialflow.ai/katalog<div class="meta">Direct · havola bilan</div>', 'out');
+  }, 4000));
+
+  demoTimers.push(setTimeout(() => {
+    if (steps[3]) steps[3].classList.add('on');
+    bubble('Rahmat! Sizga katalog yubordik.<div class="meta">mijoz</div>', 'in');
+  }, 6000));
+
+  demoTimers.push(setTimeout(() => {
+    demoBusy = false;
+    clearDemoTimers();
+    if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); btn.textContent = 'Yana ko‘rish'; }
+  }, 8200));
 }
 function initReveals() {
   const items = document.querySelectorAll('.reveal');
