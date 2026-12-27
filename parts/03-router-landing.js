@@ -1,0 +1,200 @@
+/* SocialFlow AI v3 — router va ommaviy sahifa (landing) */
+(function () {
+'use strict';
+const SF = window.SF;
+const ROUTES = SF._routes || (SF._routes = {});
+const { esc, ic } = SF;
+
+const PUBLIC = ['', 'login', 'register', 'forgot', 'reset', 'legal'];
+
+SF.render = async () => {
+  const root = SF.app();
+  const raw = (location.hash || '#/').replace(/^#\/?/, '');
+  const seg = raw.split('?')[0].split('/').filter(Boolean);
+  const route = seg[0] || '';
+  const parts = seg.slice(1);
+  SF.state.route = route;
+
+  if (route === '' || route === 'home') { root.innerHTML = landingView(); bindLanding(); document.title = 'SocialFlow AI — Instagram avtomatlashtirish'; return; }
+  if (route === 'login' || route === 'register' || route === 'forgot' || route === 'reset') {
+    root.innerHTML = SF.authView(route, route === 'reset' ? parts[0] : '');
+    document.title = (route === 'login' ? 'Kirish' : route === 'register' ? 'Ro‘yxatdan o‘tish' : 'Parolni tiklash') + ' — SocialFlow AI';
+    return;
+  }
+  if (route === 'legal') {
+    const r = ROUTES.legal; root.innerHTML = '<div id="page"></div>';
+    await r.fn(document.getElementById('page'), parts);
+    document.title = 'Huquqiy ma’lumot — SocialFlow AI';
+    return;
+  }
+  if (route === 'onboarding' && SF.state.me) { root.innerHTML = SF.onboardingView(); document.title = 'Sozlash — SocialFlow AI'; return; }
+
+  if (!SF.state.me) {
+    try { SF.state.me = (await SF.api('/api/auth/me')).me; }
+    catch (e) { location.hash = route && route !== '' ? '#/login' : '#/'; if (!route) { root.innerHTML = landingView(); bindLanding(); } return; }
+  }
+  if (!SF.state.me) { root.innerHTML = SF.authView('login'); return; }
+
+  const r = ROUTES[route] || ROUTES.dashboard;
+  root.innerHTML = SF.shellHtml();
+  const pg = document.getElementById('page');
+  const titleEl = document.getElementById('page-title');
+  const t = (SF.PAGE_TITLES[route] || (r && r.title) || 'SocialFlow AI');
+  if (titleEl) titleEl.textContent = t;
+  document.title = t + ' — SocialFlow AI';
+  if (!r) { pg.innerHTML = SF.empty('Sahifa topilmadi', 'Tanlangan sahifa mavjud emas.'); return; }
+  pg.innerHTML = SF.skeleton(4);
+  try { await r.fn(pg, parts); }
+  catch (e) { pg.innerHTML = SF.errBox(e.message || 'Ma’lumot yuklanmadi.', 'reload'); }
+  if (window.initReveals) window.initReveals();
+};
+SF.act.reload = () => SF.render();
+
+/* =================== LANDING =================== */
+function landingView() {
+  const feature = (name, title, text) => `<div class="card feat hover reveal"><div class="feat-ic">${ic(name, 20)}</div><h3>${title}</h3><p>${text}</p></div>`;
+  return `<div class="land">
+  <div class="nav" id="lnav">${SF.logo()}
+    <div class="nav-links">
+      <a href="#imkoniyatlar">Imkoniyatlar</a><a href="#demolar">Namoyish</a><a href="#qanday">Qanday ishlaydi</a><a href="#tariflar">Tariflar</a><a href="#savollar">Savollar</a>
+    </div>
+    <div class="nav-cta"><a class="btn ghost hide-sm" href="#/login">Kirish</a><a class="btn primary" href="#/register">Bepul boshlash</a>
+      <button class="burger" id="burger" aria-label="Menyu">${ic('menu', 20)}</button></div>
+  </div>
+  <div class="mobile-menu" id="mmenu"><a href="#imkoniyatlar">Imkoniyatlar</a><a href="#demolar">Namoyish</a><a href="#qanday">Qanday ishlaydi</a><a href="#tariflar">Tariflar</a><a href="#savollar">Savollar</a><div class="mm-cta"><a class="btn ghost" href="#/login">Kirish</a><a class="btn primary" href="#/register">Bepul boshlash</a></div></div>
+
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="eyebrow"><span class="dot"></span>Meta Instagram API bilan ishlaydi</div>
+    <h1>Instagram’dagi har bir izoh —<br><span class="grad-text">yangi mijozga aylanadi</span></h1>
+    <p class="lead">Videolaringizni AI bilan tahlil qiling, har bir Reels uchun alohida kalit so‘z, ommaviy izoh javobi va havolali Direct javobini sozlang. Hammasi avtomatik, o‘zbek tilida.</p>
+    <div class="row"><a class="btn primary lg" href="#/register">Bepul boshlash <span class="ar">${ic('arrowRight', 16)}</span></a><a class="btn lg" href="#demolar">Namoyishni ko‘rish</a></div>
+    <div class="hero-trust">${SF.badge('Videodan tahlil', 'info')} ${SF.badge('Comment → Direct', 'good')} ${SF.badge('Aqlli Inbox', 'violet')} ${SF.badge('CRM va analitika', '')}</div>
+
+    <div class="hero-visual">
+      <div class="glow"></div>
+      <div class="mock">
+        <div class="mock-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">socialflow.ai — boshqaruv paneli</div></div>
+        <div class="mock-body">
+          <div class="mock-side">
+            <div class="mi on"><i></i>Boshqaruv paneli</div><div class="mi"><i></i>Instagram hisoblar</div><div class="mi"><i></i>Avtomatlashtirish</div><div class="mi"><i></i>Video tahlilchi</div><div class="mi"><i></i>Smart Inbox</div><div class="mi"><i></i>Mijozlar</div>
+          </div>
+          <div class="mock-main">
+            <div class="mock-kpis">
+              <div class="mock-kpi"><div class="k">Bugungi javoblar</div><div class="v">128</div><div class="d">+18% kechaga nisbatan</div></div>
+              <div class="mock-kpi"><div class="k">Yangi mijozlar</div><div class="v">37</div><div class="d">+9 bugun</div></div>
+              <div class="mock-kpi"><div class="k">Faol qoidalar</div><div class="v">14</div><div class="d">6 video uchun</div></div>
+            </div>
+            <div class="mock-chart"><div class="small muted">Haftalik javoblar</div><div class="bars">${[42, 58, 51, 74, 66, 88, 96].map((h, i) => `<div class="b" style="height:${h}%;animation-delay:${i * .05}s"></div>`).join('')}</div></div>
+            <div class="row" style="gap:8px"><span class="kw">NARX</span><span class="kw">KATALOG</span><span class="kw">LINK</span><span class="kw">KERAK</span><span class="kw">INFO</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="float-card f1"><div class="ic">${ic('message', 15)}</div><div><strong>Yangi izoh</strong><div class="small muted">“NARX kerak” — Direct yuborildi</div></div></div>
+      <div class="float-card f2"><div class="ic">${ic('video', 15)}</div><div><strong>Video tahlili</strong><div class="small muted">Ball: 8.4 / 10</div></div></div>
+      <div class="float-card f3"><div class="ic">${ic('users', 15)}</div><div><strong>Yangi mijoz</strong><div class="small muted">CRM’ga qo‘shildi</div></div></div>
+    </div>
+  </section>
+
+  <section class="sect" id="imkoniyatlar">
+    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>Platforma imkoniyatlari</div><h2>Instagram bilan ishlash uchun to‘liq to‘plam</h2><p>Har bir video uchun alohida qoida, aqlli javoblar va haqiqiy natijalar.</p></div>
+    <div class="grid c3">
+      ${feature('camera', 'Instagram hisob markazi', 'Profil rasmi, obunachilar, postlar va Reels — barchasi bitta joyda, API ruxsati doirasida.')}
+      ${feature('video', 'Video tahlilchi', 'Akkauntdan yoki galereyadan video tanlang. AI mazmun, mavzu, CTA va tavsiyalarni beradi.')}
+      ${feature('bolt', 'Video avtomatlashtirish', 'Har bir Reels uchun alohida kalit so‘zlar, ommaviy izoh javobi va havolali Direct javobi.')}
+      ${feature('message', 'Comment → Direct', 'Izohdagi kalit so‘zni topib, ommaviy javob beradi va Direct’ga havola yuboradi.')}
+      ${feature('inbox', 'Aqlli xabarlar', 'Instagram Direct xabarlari, mijoz profili, AI javob takliflari va tezkor shablonlar.')}
+      ${feature('chart', 'Analitika va CRM', 'Lidlar, konversiya, eng yaxshi videolar va avtomatlashtirish statistikasi.' )}
+    </div>
+  </section>
+
+  <section class="sect" id="demolar">
+    <div class="sect-head reveal"><div class="eyebrow"><span class="dot"></span>Jonli namoyish</div><h2>Comment → Direct qanday ishlaydi</h2><p>Tugmani bosing va qadamlarni birma-bir ko‘ring.</p></div>
+    <div class="demo-shell">
+      <div class="demo-phone">
+        <div class="ph-head"><div class="avatar">DS</div><div class="grow"><div class="small" style="font-weight:700">dilnoza_store</div><div class="small muted">Reels · “Yangi kolleksiya”</div></div>${ic('video', 18)}</div>
+        <div class="ph-body" id="demo-body"><div class="bubble in">NARX kerak edi <div class="meta">@mijoz · hozir</div></div></div>
+        <button class="btn primary block" id="demo-run">Namoyishni boshlash</button>
+      </div>
+      <div class="demo-steps" id="demo-steps">
+        ${[['1', 'Kalit so‘z topildi', 'Izohda “NARX” so‘zi aniqlandi.'], ['2', 'Ommaviy javob', 'Izoh ostiga javob yuborildi.'], ['3', 'Direct xabar', 'Havola bilan shaxsiy xabar yuborildi.'], ['4', 'CRM yozuvi', 'Yangi mijoz lid sifatida saqlandi.']].map(s => `<div class="demo-step"><div class="n">${s[0]}</div><div><strong>${s[1]}</strong><div class="small muted">${s[2]}</div></div></div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="sect" id="qanday">
+    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>4 qadam</div><h2>Qanday ishlaydi</h2><p>Hisobni ulang, videoni tanlang, qoidani yozing — tizim qolganini bajaradi.</p></div>
+    <div class="steps-grid">
+      ${[['01', 'Instagram ulash', 'Meta orqali rasmiy Instagram Login bilan Professional akkauntni ulang.'], ['02', 'Video tanlash', 'Akkauntdagi Reels yoki telefondagi videoni tanlang.'], ['03', 'Qoida yozish', 'Kalit so‘zlar, ommaviy javob va Direct havolasini kiriting.'], ['04', 'Natijani kuzatish', 'Statistika, lidlar va konversiyani panelda kuzatib boring.']].map(s => `<div class="step-card reveal"><div class="num">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('')}
+    </div>
+  </section>
+
+  <section class="sect" id="tariflar">
+    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>Tariflar</div><h2>Biznesingizga mos tarif</h2><p>Bepul tarifda boshlang, o‘sganingizda kengaytiring.</p></div>
+    <div class="grid c4">
+      ${SF.PLANS_PUBLIC.map((p, i) => `<div class="card plan ${i === 2 ? 'pop' : ''} reveal"><div class="row between"><strong>${p[0]}</strong>${i === 2 ? SF.badge('Ommabop', 'good') : ''}</div><div class="price">${p[1] === 'Bepul' || p[1] === '0' ? 'Bepul' : p[1]}</div><ul>${p[2].map(f => `<li>${f}</li>`).join('')}</ul><a class="btn ${i === 2 ? 'primary' : ''} mt" href="#/register">Tanlash</a></div>`).join('')}
+    </div>
+  </section>
+
+  <section class="sect" id="savollar">
+    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>Savol-javob</div><h2>Ko‘p so‘raladigan savollar</h2></div>
+    <div class="col" style="max-width:820px;margin:0 auto">
+      ${[['Instagram qanday ulanadi?', 'Meta’ning rasmiy Instagram Login (OAuth) oqimi orqali. Tokenlar shifrlangan holda saqlanadi va brauzerda ko‘rinmaydi.'],
+        ['Video yaratib beradimi?', 'Yo‘q. Platforma video yaratmaydi — mavjud videoni tahlil qiladi va kontentni yaxshilash bo‘yicha tavsiya beradi.'],
+        ['Har bir video uchun alohida qoida kerakmi?', 'Ha. Har bir Reels uchun o‘z kalit so‘zlari, ommaviy javobi va Direct havolasi bo‘ladi.'],
+        ['Backend o‘zgaradimi?', 'Yo‘q. Faqat old qism yangilandi, mavjud API’lar ishlatiladi. Yetishmayotgan endpointlar hujjatlashtirilgan.'],
+        ['Ma’lumotlarim xavfsizmi?', 'Ha. Reklama uchun sotilmaydi, istalgan vaqtda o‘chirishingiz mumkin.']].map(f => `<details class="faq-item reveal"><summary>${f[0]}</summary><div class="faq-a">${f[1]}</div></details>`).join('')}
+    </div>
+  </section>
+
+  <section class="sect"><div class="cta-band"><h2>Bugun birinchi avtomatlashtirishni yarating</h2><p>Bepul tarifda sinab ko‘ring — karta talab qilinmaydi.</p><a class="btn primary lg" href="#/register">Bepul boshlash <span class="ar">${ic('arrowRight', 16)}</span></a></div></section>
+
+  <footer class="footer"><div class="footer-grid">
+    <div>${SF.logo()}<p class="small mt">Instagram biznesingiz uchun aqlli avtomatlashtirish platformasi.</p></div>
+    <div><h4>Mahsulot</h4><a href="#imkoniyatlar">Imkoniyatlar</a><a href="#tariflar">Tariflar</a><a href="#/login">Kirish</a></div>
+    <div><h4>Yordam</h4><a href="#savollar">Savol-javob</a><a href="#/legal/privacy">Maxfiylik siyosati</a><a href="#/legal/terms">Foydalanish shartlari</a></div>
+    <div><h4>Kompaniya</h4><a href="#/legal/data-deletion">Ma’lumotni o‘chirish</a><a href="#/register">Ro‘yxatdan o‘tish</a></div>
+  </div><div class="footer-bottom"><span>© ${new Date().getFullYear()} SocialFlow AI. Barcha huquqlar himoyalangan.</span><span>O‘zbek tilida ishlaydi · Meta Instagram API</span></div></footer>
+  </div>`;
+}
+
+let demoBusy = false;
+function bindLanding() {
+  const nav = document.getElementById('lnav');
+  const onScroll = () => { if (nav) nav.classList.toggle('scrolled', window.scrollY > 8); };
+  window.removeEventListener('scroll', onScroll); window.addEventListener('scroll', onScroll); onScroll();
+  const b = document.getElementById('burger'), m = document.getElementById('mmenu');
+  if (b && m) b.onclick = () => m.classList.toggle('open');
+  if (m) m.querySelectorAll('a').forEach(a => a.addEventListener('click', () => m.classList.remove('open')));
+  const run = document.getElementById('demo-run');
+  if (run) run.onclick = () => runDemo();
+  initReveals();
+}
+function runDemo() {
+  const steps = document.querySelectorAll('#demo-steps .demo-step');
+  const body = document.getElementById('demo-body');
+  const btn = document.getElementById('demo-run');
+  if (!steps.length || demoBusy) return;
+  demoBusy = true;
+  if (btn) { btn.disabled = true; btn.textContent = 'Namoyish ketmoqda…'; }
+  if (body) body.innerHTML = '<div class="bubble in">NARX kerak edi<div class="meta">@mijoz · hozir</div></div>';
+  steps.forEach(s => s.classList.remove('on'));
+  const bubble = (html) => { if (body) { const d = document.createElement('div'); d.className = 'bubble out'; d.innerHTML = html; body.appendChild(d); body.scrollTop = body.scrollHeight; } };
+  const seq = [
+    () => steps[0] && steps[0].classList.add('on'),
+    () => { steps[1] && steps[1].classList.add('on'); bubble('Assalomu alaykum! Ma’lumotni Direct orqali yubordik.<div class="meta">dilnoza_store · avtomatik</div>'); },
+    () => { steps[2] && steps[2].classList.add('on'); bubble('Salom! Siz so‘ragan katalog: socialflow.ai/katalog<div class="meta">Direct · havola bilan</div>'); },
+    () => { steps[3] && steps[3].classList.add('on'); bubble('Rahmat! Sizga katalog yubordik.<div class="meta">mijoz</div>'); }
+  ];
+  seq.forEach((fn, i) => setTimeout(fn, 420 * (i + 1)));
+  setTimeout(() => { demoBusy = false; if (btn) { btn.disabled = false; btn.textContent = 'Yana ko‘rish'; } }, 2400);
+}
+function initReveals() {
+  const items = document.querySelectorAll('.reveal');
+  if (!items.length) return;
+  if (!('IntersectionObserver' in window)) { items.forEach(i => i.classList.add('in')); return; }
+  const io = new IntersectionObserver((entries) => { entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { threshold: 0.12 });
+  items.forEach((el, i) => { el.classList.add('d' + Math.min(4, i % 4 + 1)); io.observe(el); });
+}
+window.initReveals = initReveals;
+})();
