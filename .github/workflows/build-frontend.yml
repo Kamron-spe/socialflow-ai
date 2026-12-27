@@ -1,9 +1,10 @@
 name: Build frontend
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/theme_patch.py"
 
 permissions:
   contents: write
@@ -13,20 +14,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Rebuild socialflow-ai.html from payload
+        with:
+          ref: main
+
+      - name: Apply midnight-green theme
+        run: python3 .github/theme_patch.py
+
+      - name: Publish both page names
         run: |
-          set -e
-          cat payload/p*.b64 | tr -d '\n' | base64 -d | xz -d > socialflow-ai.html
-          rm -rf payload
-          sha256sum socialflow-ai.html
-      - name: Commit result
+          cp socialflow-ai.html social.flow.ai.html
+          ls -l socialflow-ai.html social.flow.ai.html
+          python3 - <<'PY'
+          import hashlib
+          for name in ("socialflow-ai.html", "social.flow.ai.html"):
+              data = open(name, "rb").read()
+              print(name, len(data), hashlib.sha256(data).hexdigest())
+          PY
+
+      - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "nothing to commit"
-          else
-            git commit -m "build: build socialflow-ai.html"
-            git push
-          fi
+          git add socialflow-ai.html social.flow.ai.html
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "build: midnight-green theme build [skip ci]"; git push origin main; fi
