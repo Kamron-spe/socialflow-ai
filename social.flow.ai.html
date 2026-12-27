@@ -622,6 +622,89 @@ table.tbl tbody tr:hover { background: rgba(186, 255, 158,.05); }
   .tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
   .tab { flex: 0 0 auto; }
 }
+  /* ============================================================
+   RESPONSIVE ENHANCEMENTS (added)
+   ============================================================ */
+/* prevent horizontal overflow from long content */
+#app, .main, .land, .shell { max-width: 100%; }
+.hero, .cta-band, .auth-side, .mock { overflow: hidden; }
+img, video, canvas, svg { max-width: 100%; height: auto; }
+img, video, canvas, svg { max-width: 100%; height: auto; }
+.pre, .copy-box span, .ip-link { overflow-wrap: anywhere; word-break: break-word; }
+
+/* horizontal scroll for wide tables on small screens */
+.table-wrap, .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.tbl { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; }
+@media (min-width: 640px) { table.tbl { display: table; white-space: normal; } }
+
+/* modals: full width on phones */
+@media (max-width: 560px) {
+  #modal-root { padding: 8px; }
+  .modal { max-width: 100%; max-height: 92vh; border-radius: 14px; padding: 16px; }
+  .auth-card { max-width: 100%; }
+  .auth-wrap { padding: 12px; }
+  .auth-form, .auth-side { padding: 20px; }
+}
+
+/* touch targets */
+@media (max-width: 860px) {
+  .btn { min-height: 40px; }
+  .navitem { min-height: 40px; }
+  .tab { min-height: 36px; }
+}
+
+/* very small screens */
+@media (max-width: 360px) {
+  html { font-size: 13px; }
+  .land { padding: 0 12px 40px; }
+  .hero h1 { font-size: 28px; }
+  .card { padding: 12px; }
+  .modal { padding: 12px; }
+  .main { padding: 10px 8px 88px; }
+  .topbar { flex-direction: column; align-items: stretch; }
+  .topbar .row { justify-content: flex-start; }
+  .ws-select { max-width: 100%; }
+  .search-inp input { min-width: 0; }
+  .stat .val { font-size: 18px; }
+  .plan .price { font-size: 24px; }
+  .mock { border-radius: 14px; }
+}
+
+/* inbox: prevent horizontal overflow on phones */
+@media (max-width: 860px) {
+  .inbox { max-width: 100%; overflow: hidden; }
+  .inbox .pane { min-width: 0; max-width: 100%; overflow-x: hidden; }
+  .inbox .pane.chat { min-width: 0; }
+  .chat-head { gap: 6px; }
+  .chat-head .row { flex-wrap: wrap; }
+  .quick-tpl { overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap; max-width: 100%; }
+  .quick-tpl .btn { flex: 0 0 auto; }
+  .composer { flex-wrap: wrap; }
+  .composer input { min-width: 0; flex: 1 1 100%; }
+  .composer .btn { flex: 0 0 auto; }
+  .conv { max-width: 100%; }
+  .conv .u, .conv .small { overflow-wrap: anywhere; word-break: break-word; }
+  .msgs { max-width: 100%; }
+  .bubble { max-width: 92%; overflow-wrap: anywhere; }
+}
+
+/* landscape phones: keep inbox usable */
+@media (max-width: 860px) and (orientation: landscape) {
+  .inbox { height: auto; min-height: 360px; }
+  .inbox .pane.chat { min-height: 300px; }
+}
+
+/* safe area for notched devices */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .mobile-bottom { bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .main { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+}
+
+/* smooth horizontal scroll containers */
+.showcase-tabs, .quick-tpl, .tabs, .wiz-steps { scrollbar-width: thin; }
+.showcase-tabs::-webkit-scrollbar, .quick-tpl::-webkit-scrollbar, .tabs::-webkit-scrollbar, .wiz-steps::-webkit-scrollbar { height: 4px; }
+
   </style>
 </head>
 <body>
