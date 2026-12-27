@@ -57,29 +57,45 @@ SF.act.reload = () => SF.render();
 
 /* =================== LANDING =================== */
 function landingView() {
-  const feature = (name, title, text) => `<div class="card feat hover reveal"><div class="feat-ic">${ic(name, 20)}</div><h3>${title}</h3><p>${text}</p></div>`;
+  const cat = (icon, title, text, visual) => `<div class="card feat hover reveal">
+    <div class="feat-ic">${ic(icon, 22)}</div>
+    <h3>${title}</h3>
+    <p>${text}</p>
+    ${visual ? `<div class="mt" style="margin-top:14px">${visual}</div>` : ''}
+  </div>`;
+
   return `<div class="land">
   <div class="nav" id="lnav">${SF.logo()}
     <div class="nav-links">
-      <a href="#imkoniyatlar">Imkoniyatlar</a><a href="#demolar">Namoyish</a><a href="#qanday">Qanday ishlaydi</a><a href="#tariflar">Tariflar</a><a href="#savollar">Savollar</a>
+      <a href="#imkoniyatlar">Imkoniyatlar</a>
+      <a href="#qanday">Qanday ishlaydi</a>
+      <a href="#tariflar">Tariflar</a>
+      <a href="#savollar">Savollar</a>
     </div>
     <div class="nav-cta"><a class="btn ghost hide-sm" href="#/login">Kirish</a><a class="btn primary" href="#/register">Bepul boshlash</a>
       <button class="burger" id="burger" aria-label="Menyu">${ic('menu', 20)}</button></div>
   </div>
-  <div class="mobile-menu" id="mmenu"><a href="#imkoniyatlar">Imkoniyatlar</a><a href="#demolar">Namoyish</a><a href="#qanday">Qanday ishlaydi</a><a href="#tariflar">Tariflar</a><a href="#savollar">Savollar</a><div class="mm-cta"><a class="btn ghost" href="#/login">Kirish</a><a class="btn primary" href="#/register">Bepul boshlash</a></div></div>
+  <div class="mobile-menu" id="mmenu">
+    <a href="#imkoniyatlar">Imkoniyatlar</a>
+    <a href="#qanday">Qanday ishlaydi</a>
+    <a href="#tariflar">Tariflar</a>
+    <a href="#savollar">Savollar</a>
+    <div class="mm-cta"><a class="btn ghost" href="#/login">Kirish</a><a class="btn primary" href="#/register">Bepul boshlash</a></div>
+  </div>
 
+  <!-- HERO -->
   <section class="hero">
     <div class="hero-glow"></div>
     <div class="eyebrow"><span class="dot"></span>Meta Instagram API bilan ishlaydi</div>
     <h1>Instagram’dagi har bir izoh —<br><span class="grad-text">yangi mijozga aylanadi</span></h1>
     <p class="lead">Videolaringizni AI bilan tahlil qiling, har bir Reels uchun alohida kalit so‘z, ommaviy izoh javobi va havolali Direct javobini sozlang. Hammasi avtomatik, o‘zbek tilida.</p>
-    <div class="row"><a class="btn primary lg" href="#/register">Bepul boshlash <span class="ar">${ic('arrowRight', 16)}</span></a><a class="btn lg" href="#demolar">Namoyishni ko‘rish</a></div>
-    <div class="hero-trust">${SF.badge('Videodan tahlil', 'info')} ${SF.badge('Comment → Direct', 'good')} ${SF.badge('Aqlli Inbox', 'violet')} ${SF.badge('CRM va analitika', '')}</div>
+    <div class="row"><a class="btn primary lg" href="#/register">Bepul boshlash <span class="ar">${ic('arrowRight', 16)}</span></a><a class="btn lg" href="#imkoniyatlar">Imkoniyatlarni ko‘rish</a></div>
+    <div class="hero-trust">${SF.badge('Videodan tahlil', 'info')} ${SF.badge('Comment → Direct', 'good')} ${SF.badge('Aqlli Inbox', 'violet')}</div>
 
     <div class="hero-visual">
       <div class="glow"></div>
       <div class="mock">
-        <div class="mock-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">socialflow.ai — boshqaruv paneli</div></div>
+        <div class="mock-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">app.socialflow.ai — boshqaruv paneli</div></div>
         <div class="mock-body">
           <div class="mock-side">
             <div class="mi on"><i></i>Boshqaruv paneli</div><div class="mi"><i></i>Instagram hisoblar</div><div class="mi"><i></i>Avtomatlashtirish</div><div class="mi"><i></i>Video tahlilchi</div><div class="mi"><i></i>Smart Inbox</div><div class="mi"><i></i>Mijozlar</div>
@@ -91,30 +107,33 @@ function landingView() {
               <div class="mock-kpi"><div class="k">Faol qoidalar</div><div class="v">14</div><div class="d">6 video uchun</div></div>
             </div>
             <div class="mock-chart"><div class="small muted">Haftalik javoblar</div><div class="bars">${[42, 58, 51, 74, 66, 88, 96].map((h, i) => `<div class="b" style="height:${h}%;animation-delay:${i * .05}s"></div>`).join('')}</div></div>
-            <div class="row" style="gap:8px"><span class="kw">NARX</span><span class="kw">KATALOG</span><span class="kw">LINK</span><span class="kw">KERAK</span><span class="kw">INFO</span></div>
           </div>
         </div>
       </div>
-      <div class="float-card f1"><div class="ic">${ic('message', 15)}</div><div><strong>Yangi izoh</strong><div class="small muted">“NARX kerak” — Direct yuborildi</div></div></div>
-      <div class="float-card f2"><div class="ic">${ic('video', 15)}</div><div><strong>Video tahlili</strong><div class="small muted">Ball: 8.4 / 10</div></div></div>
-      <div class="float-card f3"><div class="ic">${ic('users', 15)}</div><div><strong>Yangi mijoz</strong><div class="small muted">CRM’ga qo‘shildi</div></div></div>
     </div>
   </section>
 
+  <!-- FEATURES (3 categories) -->
   <section class="sect" id="imkoniyatlar">
-    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>Platforma imkoniyatlari</div><h2>Instagram bilan ishlash uchun to‘liq to‘plam</h2><p>Har bir video uchun alohida qoida, aqlli javoblar va haqiqiy natijalar.</p></div>
+    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>Imkoniyatlar</div><h2>Instagram biznesingiz uchun to‘liq platforma</h2><p>Har bir video uchun alohida qoida, aqlli javoblar va haqiqiy natijalar.</p></div>
     <div class="grid c3">
-      ${feature('camera', 'Instagram hisob markazi', 'Profil rasmi, obunachilar, postlar va Reels — barchasi bitta joyda, API ruxsati doirasida.')}
-      ${feature('video', 'Video tahlilchi', 'Akkauntdan yoki galereyadan video tanlang. AI mazmun, mavzu, CTA va tavsiyalarni beradi.')}
-      ${feature('bolt', 'Video avtomatlashtirish', 'Har bir Reels uchun alohida kalit so‘zlar, ommaviy izoh javobi va havolali Direct javobi.')}
-      ${feature('message', 'Comment → Direct', 'Izohdagi kalit so‘zni topib, ommaviy javob beradi va Direct’ga havola yuboradi.')}
-      ${feature('inbox', 'Aqlli xabarlar', 'Instagram Direct xabarlari, mijoz profili, AI javob takliflari va tezkor shablonlar.')}
-      ${feature('chart', 'Analitika va CRM', 'Lidlar, konversiya, eng yaxshi videolar va avtomatlashtirish statistikasi.' )}
+      ${cat('bolt', 'Instagram avtomatlashtirish', 'Har bir Reels uchun alohida kalit so‘zlar, ommaviy izoh javobi va havolali Direct javobi. Izoh → Direct oqimi to‘liq avtomatik.', `<div class="row" style="gap:6px;flex-wrap:wrap"><span class="kw">NARX</span><span class="kw">KATALOG</span><span class="kw">LINK</span></div>`)}
+      ${cat('video', 'AI video tahlil', 'Akkauntdan yoki galereyadan video tanlang. AI mazmun, mavzu, CTA va tavsiyalarni beradi. Har bir video uchun alohida qoida.', `<div class="row" style="gap:8px;align-items:center"><span class="badge info">Ball 8.4 / 10</span><span class="small muted">AI tahlil</span></div>`)}
+      ${cat('chart', 'CRM va analitika', 'Lidlar, konversiya, eng yaxshi videolar va avtomatlashtirish statistikasi. Mijozlar va lidlar bitta joyda.', `<div class="bars" style="height:48px">${[30,50,40,70,60,85,75].map(h=>`<div class="b" style="height:${h}%"></div>`).join('')}</div>`)}
     </div>
   </section>
 
+  <!-- HOW IT WORKS (3 steps) -->
+  <section class="sect" id="qanday">
+    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>3 qadam</div><h2>Qanday ishlaydi</h2><p>Hisobni ulang, qoidani yozing, natijani kuzating.</p></div>
+    <div class="steps-grid">
+      ${[['01', 'Instagram ulash', 'Meta orqali rasmiy Instagram Login bilan Professional akkauntni ulang.'], ['02', 'Avtomatlashtirishni sozlash', 'Kalit so‘zlar, ommaviy javob va Direct havolasini kiriting.'], ['03', 'Natijani kuzatish', 'Statistika, lidlar va konversiyani panelda kuzatib boring.']].map(s => `<div class="step-card reveal"><div class="num">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('')}
+    </div>
+  </section>
+
+  <!-- PRODUCT DEMO (Comment -> Direct) -->
   <section class="sect" id="demolar">
-    <div class="sect-head reveal"><div class="eyebrow"><span class="dot"></span>Jonli namoyish</div><h2>Comment → Direct qanday ishlaydi</h2><p>Tugmani bosing va qadamlarni birma-bir ko‘ring.</p></div>
+    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>Jonli namoyish</div><h2>Comment → Direct qanday ishlaydi</h2><p>Tugmani bosing va qadamlarni birma-bir ko‘ring.</p></div>
     <div class="demo-shell">
       <div class="demo-phone">
         <div class="ph-head"><div class="avatar">DS</div><div class="grow"><div class="small" style="font-weight:700">dilnoza_store</div><div class="small muted">Reels · “Yangi kolleksiya”</div></div>${ic('video', 18)}</div>
@@ -127,13 +146,7 @@ function landingView() {
     </div>
   </section>
 
-  <section class="sect" id="qanday">
-    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>4 qadam</div><h2>Qanday ishlaydi</h2><p>Hisobni ulang, videoni tanlang, qoidani yozing — tizim qolganini bajaradi.</p></div>
-    <div class="steps-grid">
-      ${[['01', 'Instagram ulash', 'Meta orqali rasmiy Instagram Login bilan Professional akkauntni ulang.'], ['02', 'Video tanlash', 'Akkauntdagi Reels yoki telefondagi videoni tanlang.'], ['03', 'Qoida yozish', 'Kalit so‘zlar, ommaviy javob va Direct havolasini kiriting.'], ['04', 'Natijani kuzatish', 'Statistika, lidlar va konversiyani panelda kuzatib boring.']].map(s => `<div class="step-card reveal"><div class="num">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('')}
-    </div>
-  </section>
-
+  <!-- PRICING -->
   <section class="sect" id="tariflar">
     <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>Tariflar</div><h2>Biznesingizga mos tarif</h2><p>Bepul tarifda boshlang, o‘sganingizda kengaytiring.</p></div>
     <div class="grid c4">
@@ -141,13 +154,13 @@ function landingView() {
     </div>
   </section>
 
+  <!-- FAQ -->
   <section class="sect" id="savollar">
     <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>Savol-javob</div><h2>Ko‘p so‘raladigan savollar</h2></div>
     <div class="col" style="max-width:820px;margin:0 auto">
-      ${[['Instagram qanday ulanadi?', 'Meta’ning rasmiy Instagram Login (OAuth) oqimi orqali. Tokenlar shifrlangan holda saqlanadi va brauzerda ko‘rinmaydi.'],
-        ['Video yaratib beradimi?', 'Yo‘q. Platforma video yaratmaydi — mavjud videoni tahlil qiladi va kontentni yaxshilash bo‘yicha tavsiya beradi.'],
+      ${[['Instagram qanday ulanadi?', 'Meta’ning rasmiy Instagram Login (OAuth) oqimi orqali. Tokenlar shifrlangan holda saqlanadi.'],
         ['Har bir video uchun alohida qoida kerakmi?', 'Ha. Har bir Reels uchun o‘z kalit so‘zlari, ommaviy javobi va Direct havolasi bo‘ladi.'],
-        ['Backend o‘zgaradimi?', 'Yo‘q. Faqat old qism yangilandi, mavjud API’lar ishlatiladi. Yetishmayotgan endpointlar hujjatlashtirilgan.'],
+        ['Video yaratib beradimi?', 'Yo‘q. Platforma video yaratmaydi — mavjud videoni tahlil qiladi va tavsiya beradi.'],
         ['Ma’lumotlarim xavfsizmi?', 'Ha. Reklama uchun sotilmaydi, istalgan vaqtda o‘chirishingiz mumkin.']].map(f => `<details class="faq-item reveal"><summary>${f[0]}</summary><div class="faq-a">${f[1]}</div></details>`).join('')}
     </div>
   </section>
@@ -156,9 +169,9 @@ function landingView() {
 
   <footer class="footer"><div class="footer-grid">
     <div>${SF.logo()}<p class="small mt">Instagram biznesingiz uchun aqlli avtomatlashtirish platformasi.</p></div>
-    <div><h4>Mahsulot</h4><a href="#imkoniyatlar">Imkoniyatlar</a><a href="#tariflar">Tariflar</a><a href="#/login">Kirish</a></div>
-    <div><h4>Yordam</h4><a href="#savollar">Savol-javob</a><a href="#/legal/privacy">Maxfiylik siyosati</a><a href="#/legal/terms">Foydalanish shartlari</a></div>
-    <div><h4>Kompaniya</h4><a href="#/legal/data-deletion">Ma’lumotni o‘chirish</a><a href="#/register">Ro‘yxatdan o‘tish</a></div>
+    <div><h4>Mahsulot</h4><a href="#imkoniyatlar">Imkoniyatlar</a><a href="#qanday">Qanday ishlaydi</a><a href="#tariflar">Tariflar</a><a href="#savollar">Savollar</a></div>
+    <div><h4>Ilova</h4><a href="#/login">Kirish</a><a href="#/register">Ro‘yxatdan o‘tish</a></div>
+    <div><h4>Huquqiy</h4><a href="#/legal/privacy">Maxfiylik siyosati</a><a href="#/legal/terms">Foydalanish shartlari</a><a href="#/legal/data-deletion">Ma’lumotni o‘chirish</a></div>
   </div><div class="footer-bottom"><span>© ${new Date().getFullYear()} SocialFlow AI. Barcha huquqlar himoyalangan.</span><span>O‘zbek tilida ishlaydi · Meta Instagram API</span></div></footer>
   </div>`;
 }
