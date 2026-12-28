@@ -1329,6 +1329,34 @@ const pageIn = (el) => {
   el.classList.add('page-in');
 };
 
+/* Raqamlarni sanash: faqat to‘liq sonlar, reduced-motion hurmat qilinadi */
+const animateCounters = (root) => {
+  if (!root || !root.querySelectorAll) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!window.requestAnimationFrame) return;
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  root.querySelectorAll('.stat .val').forEach((el) => {
+    const raw = (el.textContent || '').trim();
+    const m = raw.match(/^(\D*)([\d\s\u00a0]+)(.*)$/);
+    if (!m || /^[.,]/.test(m[3])) return;
+    const digits = m[2].replace(/\D/g, '');
+    if (!digits || digits.length > 9 || (digits.length > 1 && digits[0] === '0')) return;
+    const target = parseInt(digits, 10);
+    if (!target) return;
+    const sep = m[2].indexOf('\u00a0') >= 0 ? '\u00a0' : m[2].indexOf(' ') >= 0 ? ' ' : '';
+    const fmt = (v) => sep ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, sep) : String(v);
+    const t0 = performance.now();
+    el.textContent = m[1] + fmt(0) + m[3];
+    const step = (now) => {
+      if (!el.isConnected) return;
+      const p = Math.min(1, (now - t0) / 600);
+      el.textContent = m[1] + fmt(Math.round(target * ease(p))) + m[3];
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+};
+
 SF.render = async () => {
   const root = SF.app();
   const raw = (location.hash || '#/').replace(/^#\/?/, '');
@@ -1336,6 +1364,11 @@ SF.render = async () => {
   const route = seg[0] || '';
   const parts = seg.slice(1);
   SF.state.route = route;
+  const _prevRoute = SF._lastRoute;
+  SF._lastRoute = route;
+  if (_prevRoute !== undefined && _prevRoute !== route) {
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
+  }
 
   const SECTIONS = ['imkoniyatlar', 'demolar', 'qanday', 'tariflar', 'savollar'];
   if (route === '' || route === 'home' || SECTIONS.includes(route)) {
@@ -1352,10 +1385,11 @@ SF.render = async () => {
   if (route === 'legal') {
     const r = ROUTES.legal; root.innerHTML = '<div id="page"></div>';
     await r.fn(document.getElementById('page'), parts);
+    pageIn(document.getElementById('page'));
     document.title = 'Huquqiy ma’lumot — SocialFlow AI';
     return;
   }
-  if (route === 'onboarding' && SF.state.me) { root.innerHTML = SF.onboardingView(); document.title = 'Sozlash — SocialFlow AI'; return; }
+  if (route === 'onboarding' && SF.state.me) { root.innerHTML = SF.onboardingView(); pageIn(root); document.title = 'Sozlash — SocialFlow AI'; return; }
 
   if (!SF.state.me) {
     try { SF.state.me = (await SF.api('/api/auth/me')).me; }
@@ -1375,6 +1409,7 @@ SF.render = async () => {
   try { await r.fn(pg, parts); }
   catch (e) { pg.innerHTML = SF.errBox(e.message || 'Ma’lumot yuklanmadi.', 'reload'); }
   pageIn(pg);
+  animateCounters(pg);
   if (window.initReveals) window.initReveals();
 };
 SF.act.reload = () => SF.render();
