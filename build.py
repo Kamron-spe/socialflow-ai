@@ -62,6 +62,14 @@ for name in order:
         raise SystemExit(f"qism topilmadi: {path}")
     chunks_html.append(path.read_text(encoding="utf-8"))
 html = "\n".join(chunks_html).rstrip()
+# 05-pages-b.js qismi arxivdan tiklanadi; ustdagi holat xatosi shu yerda
+# tuzatiladi: `wiz` o‘zgarmasi null bo‘lib qolib, holat har chaqiruvda
+# qaytadan yaratilardi va tanlangan akkaunt yo‘qolardi.
+html = html.replace("const wiz = SF.state.wiz = SF.state.wiz || null;\n", "")
+html = html.replace("  if (!wiz) SF.state.wiz = {", "  if (!SF.state.wiz) SF.state.wiz = {")
+# Video yuklashda ham server xatosi demo javobi bilan berkitilmaydi.
+html = html.replace("      if ((xhr.status === 404 || xhr.status >= 500) && SF.mock) {", "      if (xhr.status === 404 && data === null && SF.demoFallback()) {")
+html = html.replace("    xhr.onerror = async () => {\n      if (SF.mock) { onProgress(1); const m = await SF.mock('/api/video/analyze', { method: 'POST' }); if (m) return resolve(m); }\n", "    xhr.onerror = () => {\n")
 # Inject responsive enhancements (small, separate file) before </style>
 _resp = root / "parts" / "01b-responsive.css"
 if _resp.exists():
