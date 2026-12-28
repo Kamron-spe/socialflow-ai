@@ -91,16 +91,78 @@ html = html.replace(
     "const PUBLIC = ['', 'login', 'register', 'forgot', 'reset', 'legal'];\n\n/* Qisqa, yumshoq sahifa kirish animatsiyasi (reduced-motion hurmat qilinadi) */\nconst pageIn = (el) => {\n  if (!el) return;\n  el.classList.remove('page-in');\n  void el.offsetWidth;\n  el.classList.add('page-in');\n};\n\nSF.render = async () => {",
 )
 html = html.replace(
-    "    root.innerHTML = landingView(); bindLanding(); document.title = 'SocialFlow AI — Instagram avtomatlashtirish';",
-    "    root.innerHTML = landingView(); bindLanding(); document.title = 'SocialFlow AI — Instagram avtomatlashtirish'; pageIn(root);",
+    "    root.innerHTML = landingView(); bindLanding(); document.title = 'SocialFlow AI \u2014 Instagram avtomatlashtirish';",
+    "    root.innerHTML = landingView(); bindLanding(); document.title = 'SocialFlow AI \u2014 Instagram avtomatlashtirish'; pageIn(root);",
 )
 html = html.replace(
-    "    document.title = (route === 'login' ? 'Kirish' : route === 'register' ? 'Ro‘yxatdan o‘tish' : 'Parolni tiklash') + ' — SocialFlow AI';\n    return;",
-    "    document.title = (route === 'login' ? 'Kirish' : route === 'register' ? 'Ro‘yxatdan o‘tish' : 'Parolni tiklash') + ' — SocialFlow AI';\n    pageIn(root);\n    return;",
+    "    document.title = (route === 'login' ? 'Kirish' : route === 'register' ? 'Ro\u2018yxatdan o\u2018tish' : 'Parolni tiklash') + ' \u2014 SocialFlow AI';\n    return;",
+    "    document.title = (route === 'login' ? 'Kirish' : route === 'register' ? 'Ro\u2018yxatdan o\u2018tish' : 'Parolni tiklash') + ' \u2014 SocialFlow AI';\n    pageIn(root);\n    return;",
 )
 html = html.replace(
-    "  catch (e) { pg.innerHTML = SF.errBox(e.message || 'Ma’lumot yuklanmadi.', 'reload'); }\n  if (window.initReveals) window.initReveals();",
-    "  catch (e) { pg.innerHTML = SF.errBox(e.message || 'Ma’lumot yuklanmadi.', 'reload'); }\n  pageIn(pg);\n  if (window.initReveals) window.initReveals();",
+    "  catch (e) { pg.innerHTML = SF.errBox(e.message || 'Ma\u2019lumot yuklanmadi.', 'reload'); }\n  if (window.initReveals) window.initReveals();",
+    "  catch (e) { pg.innerHTML = SF.errBox(e.message || 'Ma\u2019lumot yuklanmadi.', 'reload'); }\n  pageIn(pg);\n  if (window.initReveals) window.initReveals();",
+)
+# POLISH v5: ommaviy huquqiy sahifa va sozlash sahifasi ham yumshoq kiradi.
+html = html.replace(
+    "    await r.fn(document.getElementById('page'), parts);\n",
+    "    await r.fn(document.getElementById('page'), parts);\n    pageIn(document.getElementById('page'));\n",
+)
+html = html.replace(
+    "root.innerHTML = SF.onboardingView(); ",
+    "root.innerHTML = SF.onboardingView(); pageIn(root); ",
+)
+# Marshrut almashganda yangi sahifa yuqoridan boshlanadi (ichki qayta
+# chizishlarda foydalanuvchi joyi saqlanadi).
+html = html.replace(
+    "  SF.state.route = route;\n",
+    "  SF.state.route = route;\n"
+    "  const _prevRoute = SF._lastRoute;\n"
+    "  SF._lastRoute = route;\n"
+    "  if (_prevRoute !== undefined && _prevRoute !== route) {\n"
+    "    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }\n"
+    "  }\n",
+    1,
+)
+# Haqiqiy statistik raqamlar yumshoq sanaladi; matn oxirida aynan server
+# qiymati qoladi. Kasr sonlar va noma’lum qiymatlar tegilmaydi.
+COUNTERS_JS = r"""/* Raqamlarni sanash: faqat to‘liq sonlar, reduced-motion hurmat qilinadi */
+const animateCounters = (root) => {
+  if (!root || !root.querySelectorAll) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!window.requestAnimationFrame) return;
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  root.querySelectorAll('.stat .val').forEach((el) => {
+    const raw = (el.textContent || '').trim();
+    const m = raw.match(/^(\D*)([\d\s\u00a0]+)(.*)$/);
+    if (!m || /^[.,]/.test(m[3])) return;
+    const digits = m[2].replace(/\D/g, '');
+    if (!digits || digits.length > 9 || (digits.length > 1 && digits[0] === '0')) return;
+    const target = parseInt(digits, 10);
+    if (!target) return;
+    const sep = m[2].indexOf('\u00a0') >= 0 ? '\u00a0' : m[2].indexOf(' ') >= 0 ? ' ' : '';
+    const fmt = (v) => sep ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, sep) : String(v);
+    const t0 = performance.now();
+    el.textContent = m[1] + fmt(0) + m[3];
+    const step = (now) => {
+      if (!el.isConnected) return;
+      const p = Math.min(1, (now - t0) / 600);
+      el.textContent = m[1] + fmt(Math.round(target * ease(p))) + m[3];
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+};
+
+"""
+html = html.replace(
+    "  el.classList.add('page-in');\n};\n\nSF.render = async () => {",
+    "  el.classList.add('page-in');\n};\n\n" + COUNTERS_JS + "SF.render = async () => {",
+    1,
+)
+html = html.replace(
+    "  pageIn(pg);\n  if (window.initReveals) window.initReveals();",
+    "  pageIn(pg);\n  animateCounters(pg);\n  if (window.initReveals) window.initReveals();",
+    1,
 )
 if "/api/" not in html or "SF.render" not in html:
     raise SystemExit("yig'ilgan fayl kutilgan kodni o'z ichiga olmaydi")
