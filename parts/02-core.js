@@ -117,6 +117,19 @@ const ic = SF.ic = (name, size) => `<svg viewBox="0 0 24 24" width="${size || 18
 SF.icons = P;
 
 /* ---------------- API ---------------- */
+/* Namoyish (offline) rejimi faqat aniq shartda yoqiladi va foydalanuvchiga
+   ko‘rinadi. Server xatosi demo javobi bilan berkitilmaydi. */
+SF.demo = { on: false, told: false };
+SF.demoFallback = () => {
+  if (typeof SF.mock !== 'function') return false;
+  SF.demo.on = true;
+  SF.state.demo = true;
+  if (!SF.demo.told) {
+    SF.demo.told = true;
+    setTimeout(() => { try { SF.toast('Namoyish rejimi: API server yo‘q. Ma’lumotlar saqlanmaydi.', 'err'); } catch (e) {} }, 0);
+  }
+  return true;
+};
 SF.api = async (path, opts) => {
   opts = opts || {};
   const init = { method: opts.method || 'GET', headers: {}, credentials: 'same-origin' };
@@ -127,14 +140,16 @@ SF.api = async (path, opts) => {
   let r;
   try { r = await fetch(path, init); }
   catch (e) {
-    if (SF.mock) { const m = await SF.mock(path, opts); if (m !== undefined) return m; }
     const err = new Error('Serverga ulanib bo‘lmadi. Internet aloqasini tekshiring.');
     err.offline = true; throw err;
   }
   let data = null;
   try { data = await r.json(); } catch (e) { data = null; }
   if (!r.ok) {
-    if ((r.status === 404 || r.status >= 500) && SF.mock) {
+    /* Namoyish ma’lumotlari faqat API server umuman yo‘q bo‘lsa ishlatiladi:
+       statik hosting 404 qaytaradi va javob JSON emas. Server xatosi (500)
+       yoki JSON xato javobi hech qachon yashirilmaydi. */
+    if (r.status === 404 && data === null && SF.demoFallback()) {
       const m = await SF.mock(path, opts);
       if (m !== undefined) return m;
     }
