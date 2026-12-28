@@ -1527,7 +1527,6 @@ const SF = window.SF;
 const ROUTES = SF._routes || (SF._routes = {});
 const { esc, ic, badge, empty, warn, card, stat, num, pct } = SF;
 
-const wiz = SF.state.wiz = SF.state.wiz || null;
 const vstate = SF.vid = { tab: 'account', accountId: null, media: [], mediaLoading: false, picked: null, file: null, fileUrl: '', busy: false, result: null, error: '', analyses: [], step: 'source' };
 
 /* =================== VIDEO TAHLILCHI =================== */
@@ -1712,11 +1711,10 @@ function uploadWithProgress(formData, onProgress) {
     xhr.onload = async () => {
       let data = null; try { data = JSON.parse(xhr.responseText); } catch (e) {}
       if (xhr.status >= 200 && xhr.status < 300) { onProgress(1); resolve(data || {}); return; }
-      if ((xhr.status === 404 || xhr.status >= 500) && SF.mock) { onProgress(1); const m = await SF.mock('/api/video/analyze', { method: 'POST' }); if (m) return resolve(m); }
+      if (xhr.status === 404 && data === null && SF.demoFallback()) { onProgress(1); const m = await SF.mock('/api/video/analyze', { method: 'POST' }); if (m) return resolve(m); }
       reject(new Error((data && (data.detail || data.message)) || 'Yuklash bajarilmadi (' + xhr.status + ')'));
     };
-    xhr.onerror = async () => {
-      if (SF.mock) { onProgress(1); const m = await SF.mock('/api/video/analyze', { method: 'POST' }); if (m) return resolve(m); }
+    xhr.onerror = () => {
       reject(new Error('Serverga ulanib bo‘lmadi.'));
     };
     xhr.send(formData);
@@ -1820,7 +1818,7 @@ SF.act.flowDup = async (d) => {
 /* =================== YANGI QOIDA USTASI =================== */
 const WSTEPS = [['account', 'Akkaunt'], ['video', 'Video'], ['keywords', 'Kalit so‘z'], ['replies', 'Javoblar'], ['confirm', 'Saqlash']];
 function wizState() {
-  if (!wiz) SF.state.wiz = { step: 'account', accountId: null, mediaId: null, media: null, name: '', keywords: [], publicReply: '', privateReply: '', linkUrl: '', buttonLabel: '', tone: 'samimiy', active: true, media_cache: {}, accounts: null, error: '' };
+  if (!SF.state.wiz) SF.state.wiz = { step: 'account', accountId: null, mediaId: null, media: null, name: '', keywords: [], publicReply: '', privateReply: '', linkUrl: '', buttonLabel: '', tone: 'samimiy', active: true, media_cache: {}, accounts: null, error: '' };
   return SF.state.wiz;
 }
 async function wizardView(pg) {
