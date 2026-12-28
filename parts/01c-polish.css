@@ -1,0 +1,141 @@
+/* ============================================================
+   POLISH v4 — motion, states, depth, responsive refinements
+   Same palette, same type, same structure. Only refinement.
+   ============================================================ */
+:root {
+  --dur-1: .16s;
+  --dur-2: .22s;
+  --dur-3: .3s;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+html { scroll-padding-top: calc(var(--header-h) + 10px); }
+
+/* ---------- buttons: one motion system ---------- */
+.btn {
+  transition: transform var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out),
+    background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out), filter var(--dur-2) var(--ease-out);
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(.98); transition-duration: .09s; }
+.btn:not(.primary):not(.ghost):not(.icon):hover { box-shadow: var(--shadow-sm); }
+.btn.primary:hover { filter: brightness(1.08); box-shadow: 0 16px 40px rgba(67, 184, 47, .5); }
+.btn.ghost:hover { box-shadow: none; }
+.btn.icon:hover, .btn.sm:hover { transform: translateY(-1px); }
+.btn:disabled:hover, .btn[disabled]:hover { transform: none; box-shadow: none; filter: none; }
+.btn svg { transition: transform var(--dur-2) var(--ease-out); }
+
+/* ---------- inputs ---------- */
+input:not(:focus):hover, select:not(:focus):hover, textarea:not(:focus):hover { border-color: var(--border2); }
+input, select, textarea { transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out); }
+
+/* ---------- cards: consistent lift ---------- */
+.card { transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out); }
+.card.hover { transition: transform var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out); }
+.card.hover:active { transform: translateY(-1px) scale(.997); }
+.testimonial, .step-card, .integration, .faq-item {
+  transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+}
+.testimonial:hover, .step-card:hover { border-color: var(--border2); box-shadow: var(--shadow-sm); }
+.stat .row { flex-wrap: nowrap; gap: 8px; }
+.stat .val, .acc-stats strong, .mini-stat strong { font-variant-numeric: tabular-nums; }
+.stat .val { overflow-wrap: anywhere; }
+
+/* ---------- tabs ---------- */
+.tab { transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out); }
+.tab:active { transform: scale(.98); }
+
+/* ---------- sidebar / navigation ---------- */
+.navitem { position: relative; transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out); }
+.navitem:hover { transform: translateX(2px); }
+.navitem.active::before { content: ""; position: absolute; left: 3px; top: 50%; width: 3px; height: 16px; border-radius: 2px; background: var(--grad); transform: translateY(-50%); }
+.navitem .ic svg { transition: transform var(--dur-2) var(--ease-out); }
+.navitem:hover .ic svg { transform: scale(1.06); }
+.mobile-bottom a { transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out); }
+.mobile-bottom a:active { transform: scale(.95); }
+.mobile-bottom a svg { transition: transform var(--dur-2) var(--ease-out); }
+.mobile-bottom a.active svg { transform: translateY(-1px) scale(1.05); }
+.nav-links a { transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out); }
+.drawer, .drawer-mask { transition: transform var(--dur-3) var(--ease-out), opacity var(--dur-2) var(--ease-out); }
+
+/* ---------- toasts ---------- */
+#toasts { max-width: min(360px, calc(100vw - 24px)); pointer-events: none; }
+.toast { pointer-events: auto; transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out); }
+
+/* ---------- modal: elegant exit ---------- */
+#modal-root.open { animation: fadein var(--dur-2) ease; }
+#modal-root.closing { animation: fadeout var(--dur-1) ease forwards; pointer-events: none; }
+#modal-root.closing .modal { animation: modalout var(--dur-1) var(--ease) forwards; }
+@keyframes fadeout { to { opacity: 0; } }
+@keyframes modalout { to { opacity: 0; transform: translateY(8px) scale(.985); } }
+
+/* ---------- page transition ---------- */
+.page-in { animation: pagein var(--dur-3) var(--ease-out) both; }
+@keyframes pagein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- scroll comfort ---------- */
+.pane, .msgs, .modal, .demo-phone .ph-body { overscroll-behavior: contain; }
+.bars .b, .media-card, .plan, .node { transition: opacity var(--dur-1) var(--ease-out), border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
+
+/* ---------- responsive: no clipping ---------- */
+@media (max-width: 430px) {
+  .grid.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kv { flex-wrap: wrap; gap: 4px 12px; }
+  .kv strong, .wiz-summary .kv strong { max-width: 100%; text-align: right; }
+  .score-ring { width: 72px; height: 72px; }
+  .score-ring strong { font-size: 22px; }
+  .media-prev img, .media-prev video { max-height: 240px; }
+}
+@media (max-width: 360px) {
+  /* landing nav: ichki chekinishlar .land chekinishiga moslashadi */
+  .nav { margin: 0 -12px; padding-left: 12px; padding-right: 12px; gap: 8px; }
+  .nav-cta { gap: 6px; }
+  .nav-cta .btn { padding: 8px 10px; font-size: 12px; }
+  .logo { font-size: 15px; gap: 8px; }
+  .logo-mark { width: 30px; height: 30px; border-radius: 9px; }
+  .logo-mark svg { width: 16px; height: 16px; }
+  .burger { width: 34px; height: 34px; }
+  .mobile-menu { top: 62px; padding: 14px; }
+}
+@media (max-width: 340px) {
+  /* 320px: navigatsiya bir qatorga sig‘adi, hech narsa kesilmaydi */
+  .land { padding-left: 10px; padding-right: 10px; }
+  .nav { margin: 0 -10px; padding-left: 10px; padding-right: 10px; gap: 6px; }
+  .logo { font-size: 14px; gap: 6px; }
+  .logo-mark { width: 26px; height: 26px; }
+  .nav-cta { gap: 4px; }
+  .nav-cta .btn { padding: 7px 8px; font-size: 11.5px; }
+  .burger { width: 30px; height: 30px; }
+}
+@media (max-width: 430px) {
+  /* logo bir qatorga sig‘adi, CTA esa o‘lchamini yumshoq moslashtiradi */
+  .logo { flex: 0 0 auto; }
+  .logo .t { white-space: nowrap; }
+  .nav { gap: 8px; }
+  .nav-cta { gap: 6px; margin-left: auto; }
+  .nav-cta .btn { padding: 9px 12px; font-size: 12.5px; }
+}
+@media (max-width: 380px) {
+  .grid.c4 { grid-template-columns: 1fr; }
+  .acc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-trust { gap: 6px; }
+  .badge { font-size: 10px; padding: 2px 7px; }
+  .mobile-bottom a { padding: 7px 6px; font-size: 9.5px; }
+  .page-title { font-size: 18px; }
+}
+@media (max-width: 560px) {
+  .plan .price { font-size: clamp(22px, 7vw, 30px); }
+  .hero h1 { letter-spacing: -.03em; }
+  .search-inp { width: 100%; }
+  .chat-head .row { min-width: 0; }
+}
+@media (min-width: 1440px) {
+  .main { padding: 24px 32px 72px; }
+  .land { max-width: 1240px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in, #modal-root.open, #modal-root.closing, #modal-root.closing .modal { animation: none !important; }
+  .navitem:hover, .btn:hover, .btn:active, .card.hover:hover { transform: none; }
+}

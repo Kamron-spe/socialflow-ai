@@ -75,6 +75,33 @@ _resp = root / "parts" / "01b-responsive.css"
 if _resp.exists():
     _css = _resp.read_text(encoding="utf-8")
     html = html.replace("</style>", _css + "\n  </style>", 1)
+# POLISH v4: harakat, holatlar va chuqurlik qatlami. Responsive fayldan keyin
+# qo'shiladi, shuning uchun uning qoidalari ustuvor bo'ladi.
+_pol = root / "parts" / "01c-polish.css"
+if _pol.exists():
+    html = html.replace("</style>", _pol.read_text(encoding="utf-8") + "\n  </style>", 1)
+# Modal chiqish animatsiyasi: `closing` klassi 160 ms ushlab turiladi.
+html = html.replace(
+    "  root.classList.add('open');\n};\nSF.closeModal = () => { const r = document.getElementById('modal-root'); r.classList.remove('open'); r.innerHTML = ''; };",
+    "  clearTimeout(_modalTimer); root.classList.remove('closing'); root.classList.add('open');\n};\nlet _modalTimer = 0;\nSF.closeModal = () => {\n  const r = document.getElementById('modal-root');\n  if (!r || !r.classList.contains('open')) return;\n  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n  if (reduced) { r.classList.remove('open', 'closing'); r.innerHTML = ''; return; }\n  r.classList.add('closing');\n  clearTimeout(_modalTimer);\n  _modalTimer = setTimeout(() => { r.classList.remove('open', 'closing'); r.innerHTML = ''; }, 160);\n};",
+)
+# Sahifa kirish animatsiyasi: yumshoq `page-in` klassi.
+html = html.replace(
+    "const PUBLIC = ['', 'login', 'register', 'forgot', 'reset', 'legal'];\n\nSF.render = async () => {",
+    "const PUBLIC = ['', 'login', 'register', 'forgot', 'reset', 'legal'];\n\n/* Qisqa, yumshoq sahifa kirish animatsiyasi (reduced-motion hurmat qilinadi) */\nconst pageIn = (el) => {\n  if (!el) return;\n  el.classList.remove('page-in');\n  void el.offsetWidth;\n  el.classList.add('page-in');\n};\n\nSF.render = async () => {",
+)
+html = html.replace(
+    "    root.innerHTML = landingView(); bindLanding(); document.title = 'SocialFlow AI — Instagram avtomatlashtirish';",
+    "    root.innerHTML = landingView(); bindLanding(); document.title = 'SocialFlow AI — Instagram avtomatlashtirish'; pageIn(root);",
+)
+html = html.replace(
+    "    document.title = (route === 'login' ? 'Kirish' : route === 'register' ? 'Ro‘yxatdan o‘tish' : 'Parolni tiklash') + ' — SocialFlow AI';\n    return;",
+    "    document.title = (route === 'login' ? 'Kirish' : route === 'register' ? 'Ro‘yxatdan o‘tish' : 'Parolni tiklash') + ' — SocialFlow AI';\n    pageIn(root);\n    return;",
+)
+html = html.replace(
+    "  catch (e) { pg.innerHTML = SF.errBox(e.message || 'Ma’lumot yuklanmadi.', 'reload'); }\n  if (window.initReveals) window.initReveals();",
+    "  catch (e) { pg.innerHTML = SF.errBox(e.message || 'Ma’lumot yuklanmadi.', 'reload'); }\n  pageIn(pg);\n  if (window.initReveals) window.initReveals();",
+)
 if "/api/" not in html or "SF.render" not in html:
     raise SystemExit("yig'ilgan fayl kutilgan kodni o'z ichiga olmaydi")
 if not html.endswith("</html>"):
