@@ -7,6 +7,8 @@ on:
       - "src/**"
       - "parts/**"
       - "build.py"
+      - "premium.py"
+      - "sfp.b64.*"
       - "socialflow-src.b64.*"
       - ".github/workflows/build-frontend.yml"
 
@@ -25,21 +27,33 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Restore premium parts from archive
+        run: |
+          if [ -f sfp.b64.00 ]; then
+            cat sfp.b64.* | tr -d '\n' | base64 -d | xz -d | tar -x -C .
+            echo "premium parts restored"
+          fi
+
       - name: Assemble single-file app
         run: python3 build.py
+
+      - name: Add premium layer
+        run: python3 premium.py
 
       - name: Verify output
         run: |
           test -s social.flow.ai.html
           grep -q "</html>" social.flow.ai.html
+          grep -q "sfBtnFlow" social.flow.ai.html
+          grep -q "mountBeams" social.flow.ai.html
           wc -c social.flow.ai.html
 
       - name: Commit build
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add social.flow.ai.html socialflow-ai.html
-          if [ -f index.html ]; then git add index.html; fi
+          rm -f sfp.b64.*
+          git add -A
           if git diff --cached --quiet; then
             echo "no changes to commit"
           else
