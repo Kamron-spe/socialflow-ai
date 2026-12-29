@@ -322,7 +322,12 @@ function initReveals() {
   if (!items.length) return;
   if (!('IntersectionObserver' in window)) { items.forEach(i => i.classList.add('in')); return; }
   const io = new IntersectionObserver((entries) => { entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { threshold: 0.12 });
-  items.forEach((el, i) => { el.classList.add('d' + Math.min(4, i % 4 + 1)); io.observe(el); });
+  items.forEach((el) => {
+    const sibs = el.parentElement ? Array.from(el.parentElement.children).filter((c) => c.classList.contains('reveal')) : [];
+    const i = Math.max(0, sibs.indexOf(el));
+    el.classList.add('d' + Math.min(4, i % 4 + 1));
+    io.observe(el);
+  });
 }
 window.initReveals = initReveals;
 })();
