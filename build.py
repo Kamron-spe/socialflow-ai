@@ -26,6 +26,7 @@ order = [
     "07-pages-d.js",
     "08-boot-mock.js",
     "09-pricing-css.js",
+    "01d-motion.js",
 ]
 
 missing_parts = [n for n in order if not (parts / n).exists()]
@@ -80,6 +81,10 @@ if _resp.exists():
 _pol = root / "parts" / "01c-polish.css"
 if _pol.exists():
     html = html.replace("</style>", _pol.read_text(encoding="utf-8") + "\n  </style>", 1)
+# MOTION v6: jonli oyna, oldin/keyin bo‘limi va global idle qatlami.
+_motion = root / "parts" / "01d-motion.css"
+if _motion.exists():
+    html = html.replace("</style>", _motion.read_text(encoding="utf-8") + "\n  </style>", 1)
 # Modal chiqish animatsiyasi: `closing` klassi 160 ms ushlab turiladi.
 html = html.replace(
     "  root.classList.add('open');\n};\nSF.closeModal = () => { const r = document.getElementById('modal-root'); r.classList.remove('open'); r.innerHTML = ''; };",
