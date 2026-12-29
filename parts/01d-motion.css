@@ -1,0 +1,201 @@
+/* ============================================================
+   MOTION v6 — jonli oyna, «oldin / keyin» natijalar, global idle
+   Rang, shrift va tuzilish o‘zgarmaydi: faqat harakat qo‘shiladi.
+   ============================================================ */
+
+/* ---------- 1. bo‘lim nomi atrofidagi RGB halqa: aylanadi ---------- */
+.eyebrow::before {
+  padding: 2px;
+  opacity: 1;
+  animation-duration: 3.6s;
+  filter: drop-shadow(0 0 5px rgba(140, 244, 91, .4));
+}
+/* `--rgb` :root da hisoblanadi, shuning uchun --a u yerda 0deg bo‘lib qotadi.
+   Gradient shu elementning o‘zida yoziladi va halqa haqiqatan aylanadi. */
+.eyebrow::before, .eyebrow::after, .plan.selected::before {
+  background: conic-gradient(from var(--a, 0deg), #8CF45B, #38D8F2, #43B82F, #A56BFF, #8CF45B);
+}
+.eyebrow::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: inherit;
+  filter: blur(13px);
+  opacity: .3;
+  animation: rgbspin 5.2s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ---------- 2. hero oynasi: video kabi doim jonli ---------- */
+html { --amb-a: 0; --amb-b: 0; --amb-c: 0; }
+.mock-kpi, .feat-ic, .mock-side .mi i, .eyebrow .dot, .logo-mark,
+.stat .val, .acc-stats strong, .step-card .num, .plan .price, .mock-kpi .v {
+  transition: transform 1.7s var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+.mock-kpi { transform: translateY(calc(var(--amb-a) * -3px)); }
+.mock-kpi:nth-child(2) { transform: translateY(calc(var(--amb-b) * -3px)); }
+.mock-kpi:nth-child(3) { transform: translateY(calc(var(--amb-c) * -3px)); }
+.feat-ic { transform: translateY(calc(var(--amb-b) * -2.5px)); }
+.eyebrow .dot { transform: translateY(calc(var(--amb-c) * -2px)); }
+.stat .val { transform: translateY(calc(var(--amb-c) * -2px)); }
+.plan .price { transform: translateY(calc(var(--amb-a) * -2px)); }
+.step-card .num { transform: translateY(calc(var(--amb-b) * -2px)); }
+
+.mock-side .mi {
+  width: 100%;
+  background: none;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+.mock-side .mi:hover { color: var(--text); background: rgba(186, 255, 158, .07); }
+.mock-side .mi:active { background: rgba(186, 255, 158, .12); }
+.mock-side .mi:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.mock-main.swap { animation: mockSwap .42s var(--ease-out) both; }
+@keyframes mockSwap { from { opacity: .3; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.mock-chart .head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mock-grow {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(140, 244, 91, .32);
+  background: rgba(140, 244, 91, .12);
+  color: var(--green);
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ---------- 3. «SocialFlow’dan oldin / keyin» bo‘limi ---------- */
+.ba-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.ba-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  background: var(--panel);
+}
+.ba-card.after {
+  border-color: rgba(140, 244, 91, .45);
+  background: linear-gradient(180deg, rgba(140, 244, 91, .1), rgba(20, 27, 19, .6));
+  box-shadow: 0 18px 50px rgba(67, 184, 47, .16);
+}
+.ba-tag { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 800; color: var(--muted); margin-bottom: 16px; }
+.ba-card.after .ba-tag { color: var(--text); }
+.ba-tag .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(140, 244, 91, .16); border: 1px solid rgba(140, 244, 91, .34); color: var(--green); font-size: 10.5px; font-weight: 800; }
+.ba-rows { display: flex; flex-direction: column; gap: 13px; }
+.ba-row .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+.ba-row .val { font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ba-card.after .ba-row .val { color: var(--green); }
+.ba-track { height: 7px; border-radius: 999px; background: rgba(186, 255, 158, .1); overflow: hidden; }
+.ba-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--grad); transition: width 1.1s var(--ease-out); }
+.ba-card.before .ba-fill { background: linear-gradient(90deg, rgba(186, 255, 158, .42), rgba(56, 216, 242, .32)); }
+.ba-card.in .ba-fill { width: var(--w, 0%); }
+.ba-row:nth-child(1) .ba-fill { transition-delay: .05s; }
+.ba-row:nth-child(2) .ba-fill { transition-delay: .16s; }
+.ba-row:nth-child(3) .ba-fill { transition-delay: .27s; }
+.ba-row:nth-child(4) .ba-fill { transition-delay: .38s; }
+.ba-arrow { align-self: center; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border2); background: var(--panel2); color: var(--green); flex: 0 0 auto; }
+.ba-arrow svg { width: 18px; height: 18px; }
+.ba-kpis { margin-top: 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ba-kpi { border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; background: var(--panel); }
+.ba-kpi .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted2); font-weight: 700; }
+.ba-kpi .v { font-size: clamp(18px, 4vw, 24px); font-weight: 800; letter-spacing: -.02em; margin-top: 3px; color: var(--green); font-variant-numeric: tabular-nums; }
+.ba-kpi .d { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* ---------- 4. global idle: tekkan payt tinadi, 2 s keyin yana jonlanadi ---------- */
+html.sf-idle .btn.primary { animation: btnGlow 3.8s ease-in-out infinite; }
+html.sf-idle .mock { animation: mockGlow 6s ease-in-out infinite; }
+html.sf-idle .bars .b { animation: barGlow 5s ease-in-out infinite; }
+html.sf-idle .badge { animation: badgeGlow 4.6s ease-in-out infinite; }
+html.sf-idle .modal { animation: modalGlow 5s ease-in-out infinite; }
+html.sf-idle .vid-card .media-thumb, html.sf-idle .media-card { animation: cardGlow 6.5s ease-in-out infinite; }
+@keyframes btnGlow {
+  0%, 100% { box-shadow: 0 8px 22px rgba(67, 184, 47, .35); }
+  50% { box-shadow: 0 12px 32px rgba(67, 184, 47, .58), 0 0 0 1px rgba(140, 244, 91, .38) inset; }
+}
+@keyframes mockGlow {
+  0%, 100% { box-shadow: 0 40px 100px rgba(5, 9, 5, .65), 0 0 0 1px rgba(255, 255, 255, .03) inset; }
+  50% { box-shadow: 0 40px 100px rgba(5, 9, 5, .65), 0 0 0 1px rgba(140, 244, 91, .22) inset, 0 0 40px rgba(56, 216, 242, .1); }
+}
+@keyframes barGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.22); } }
+@keyframes badgeGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
+@keyframes modalGlow {
+  0%, 100% { box-shadow: var(--shadow); }
+  50% { box-shadow: var(--shadow), 0 0 0 1px rgba(140, 244, 91, .22), 0 0 46px rgba(140, 244, 91, .12); }
+}
+@keyframes cardGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.09); } }
+.sf-idle .bars .b:nth-child(2) { animation-delay: .22s; }
+.sf-idle .bars .b:nth-child(3) { animation-delay: .44s; }
+.sf-idle .bars .b:nth-child(4) { animation-delay: .66s; }
+.sf-idle .bars .b:nth-child(5) { animation-delay: .88s; }
+.sf-idle .bars .b:nth-child(6) { animation-delay: 1.1s; }
+.sf-idle .bars .b:nth-child(7) { animation-delay: 1.32s; }
+
+/* scroll: statistika ustunlari ekranga kirganda o‘sadi */
+.reveal:not(.in) .bars .b { animation-play-state: paused; }
+.land .sect .bars .b { animation-duration: 1s; }
+
+/* ---------- 5. kichik ekranlar ---------- */
+@media (max-width: 900px) {
+  .ba-grid { grid-template-columns: 1fr; }
+  .ba-arrow { justify-self: center; transform: rotate(90deg); margin: -2px 0; }
+  /* hero oynasining yon tugmalari mobil ekranda ham bosiladi: gorizontal lenta */
+  .mock-body { grid-template-columns: 1fr; min-height: 0; }
+  .mock-side {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mock-side::-webkit-scrollbar { display: none; }
+  .mock-side .mi {
+    width: auto;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    border: 1px solid var(--border);
+    background: rgba(20, 27, 19, .6);
+  }
+  .mock-side .mi.on { border-color: var(--border2); background: rgba(140, 244, 91, .18); }
+  .mock-side .mi i { width: 10px; height: 10px; border-radius: 3px; }
+  .mock-main { padding: 12px; min-height: 0; }
+  .mock-chart { flex: 0 0 auto; }
+  .mock-chart .bars { flex: 0 0 auto; height: 92px; }
+}
+@media (max-width: 560px) {
+  .ba-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ba-card { padding: 15px; }
+  .ba-row .top { font-size: 12px; }
+}
+@media (hover: none) {
+  .mock-side .mi:hover { color: var(--muted); background: none; }
+  .mock-side .mi.on:hover { color: var(--text); background: rgba(140, 244, 91, .18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyebrow::before, .eyebrow::after { animation: none !important; }
+  .mock-kpi, .feat-ic, .mock-side .mi i, .eyebrow .dot, .logo-mark, .stat .val,
+  .acc-stats strong, .step-card .num, .plan .price, .mock-kpi .v { transform: none !important; transition: none; }
+  html.sf-idle .btn.primary, html.sf-idle .mock, html.sf-idle .bars .b,
+  html.sf-idle .badge, html.sf-idle .modal, html.sf-idle .media-card { animation: none !important; }
+  .mock-main.swap { animation: none; }
+  .ba-fill { transition: none; }
+}
+
