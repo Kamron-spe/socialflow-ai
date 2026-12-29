@@ -1617,6 +1617,53 @@ SF.render = async () => {
 SF.act.reload = () => SF.render();
 
 /* =================== LANDING =================== */
+/* Hero oynasi: yon tugmalar bosilganda o‘sha bo‘limning o‘sishi ko‘rinadi */
+const MOCK_TABS = {
+  panel: {
+    label: 'Haftalik javoblar', grow: '+180% javob', bars: [42, 58, 51, 74, 66, 88, 96],
+    kpis: [['Bugungi javoblar', '248', '+38% kechaga nisbatan'], ['Yangi mijozlar', '37', '+9 bugun'], ['Faol qoidalar', '14', '6 video uchun']]
+  },
+  accounts: {
+    label: 'Hisob bo‘yicha izohlar', grow: '+96% qamrov', bars: [34, 46, 55, 62, 71, 82, 91],
+    kpis: [['Ulangan hisob', '1', 'Meta API tasdiqlangan'], ['Token holati', '100%', 'faol va shifrlangan'], ['Oxirgi sinxron', '4 daq', 'avtomatik']]
+  },
+  auto: {
+    label: 'Avtomatik javoblar', grow: '+180% javob', bars: [30, 44, 58, 66, 78, 86, 94],
+    kpis: [['Faol qoidalar', '14', '6 video uchun'], ['Izohga javob', '96%', 'o‘rtacha 8 daqiqa'], ['Direct yuborildi', '1 248', '30 kun ichida']]
+  },
+  video: {
+    label: 'Video bo‘yicha konversiya', grow: '+164% lid', bars: [26, 38, 47, 60, 68, 79, 93],
+    kpis: [['Tahlil qilindi', '32', 'Reels, 30 kunda'], ['AI bahosi', '8.4/10', 'mazmun va CTA'], ['Konversiya', '11.2%', '+4.6% o‘sish']]
+  },
+  inbox: {
+    label: 'Inbox javob vaqti', grow: '−82% kutish', bars: [92, 84, 70, 62, 48, 34, 18],
+    kpis: [['Yangi xabar', '19', 'javob kutilmoqda'], ['Javob vaqti', '8 daq', '−82% o‘sish'], ['Yopilgan suhbat', '86', 'shu hafta']]
+  },
+  leads: {
+    label: 'Haftalik sotuvlar', grow: '+214% sotuv', bars: [30, 43, 52, 64, 73, 86, 97],
+    kpis: [['Sotuvlar', '57 ta', '+214% 30 kunda'], ['O‘rtacha chek', '428 000', '+12% o‘sish'], ['Yangi mijozlar', '41', '+3.4× o‘sish']]
+  }
+};
+function mockMain(key) {
+  const t = MOCK_TABS[key] || MOCK_TABS.panel;
+  return `<div class="mock-kpis">${t.kpis.map((k) => `<div class="mock-kpi"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('')}</div>
+            <div class="mock-chart"><div class="head"><div class="small muted">${t.label}</div><span class="mock-grow">↑ ${t.grow}</span></div><div class="bars">${t.bars.map((h, i) => `<div class="b" style="height:${h}%;animation-delay:${i * .05}s"></div>`).join('')}</div></div>`;
+}
+const MOCK_NAV = [['panel', 'Boshqaruv paneli'], ['accounts', 'Instagram hisoblar'], ['auto', 'Avtomatlashtirish'], ['video', 'Video tahlilchi'], ['inbox', 'Smart Inbox'], ['leads', 'Mijozlar']];
+
+const BA_ROWS = [
+  ['Instagram’dagi sotuvlar', '18 ta / hafta', 22],
+  ['Izohlarga javob', '34%', 34],
+  ['Yangi mijozlar', '12 ta / hafta', 20],
+  ['Javob vaqti', '6 soat', 88]
+];
+const BA_ROWS_AFTER = [
+  ['Instagram’dagi sotuvlar', '57 ta / hafta', 82],
+  ['Izohlarga javob', '96%', 96],
+  ['Yangi mijozlar', '41 ta / hafta', 74],
+  ['Javob vaqti', '9 daqiqa', 10]
+];
+
 function landingView() {
   const cat = (icon, title, text, visual) => `<div class="card feat hover reveal">
     <div class="feat-ic">${ic(icon, 22)}</div>
@@ -1658,19 +1705,31 @@ function landingView() {
       <div class="mock">
         <div class="mock-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">app.socialflow.ai — boshqaruv paneli</div></div>
         <div class="mock-body">
-          <div class="mock-side">
-            <div class="mi on"><i></i>Boshqaruv paneli</div><div class="mi"><i></i>Instagram hisoblar</div><div class="mi"><i></i>Avtomatlashtirish</div><div class="mi"><i></i>Video tahlilchi</div><div class="mi"><i></i>Smart Inbox</div><div class="mi"><i></i>Mijozlar</div>
+          <div class="mock-side" id="mock-side">
+            ${MOCK_NAV.map((n, i) => `<button class="mi${i === 0 ? ' on' : ''}" type="button" data-mock="${n[0]}"><i></i>${n[1]}</button>`).join('')}
           </div>
-          <div class="mock-main">
-            <div class="mock-kpis">
-              <div class="mock-kpi"><div class="k">Bugungi javoblar</div><div class="v">128</div><div class="d">+18% kechaga nisbatan</div></div>
-              <div class="mock-kpi"><div class="k">Yangi mijozlar</div><div class="v">37</div><div class="d">+9 bugun</div></div>
-              <div class="mock-kpi"><div class="k">Faol qoidalar</div><div class="v">14</div><div class="d">6 video uchun</div></div>
-            </div>
-            <div class="mock-chart"><div class="small muted">Haftalik javoblar</div><div class="bars">${[42, 58, 51, 74, 66, 88, 96].map((h, i) => `<div class="b" style="height:${h}%;animation-delay:${i * .05}s"></div>`).join('')}</div></div>
-          </div>
+          <div class="mock-main" id="mock-main">${mockMain('panel')}</div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- BEFORE / AFTER -->
+  <section class="sect" id="natijalar">
+    <div class="sect-head center reveal"><div class="eyebrow"><span class="dot"></span>Natijalar</div><h2>SocialFlow’dan oldin va keyin</h2><p>O‘rtacha 30 kunlik natija: ko‘proq javob, ko‘proq mijoz, ko‘proq sotuv.</p></div>
+    <div class="ba-grid">
+      <div class="ba-card before reveal">
+        <div class="ba-tag">SocialFlow’dan foydalanishdan oldin</div>
+        <div class="ba-rows">${BA_ROWS.map((r) => `<div class="ba-row"><div class="top"><span>${r[0]}</span><span class="val">${r[1]}</span></div><div class="ba-track"><span class="ba-fill" style="--w:${r[2]}%"></span></div></div>`).join('')}</div>
+      </div>
+      <div class="ba-arrow" aria-hidden="true">${ic('arrowRight', 18)}</div>
+      <div class="ba-card after reveal">
+        <div class="ba-tag">SocialFlow’dan keyin <span class="pill">↑ 30 kunda</span></div>
+        <div class="ba-rows">${BA_ROWS_AFTER.map((r) => `<div class="ba-row"><div class="top"><span>${r[0]}</span><span class="val"><span class="ba-num" data-to="${parseInt(r[1], 10)}">${parseInt(r[1], 10)}</span>${r[1].replace(/^\d+/, '')}</span></div><div class="ba-track"><span class="ba-fill" style="--w:${r[2]}%"></span></div></div>`).join('')}</div>
+      </div>
+    </div>
+    <div class="ba-kpis">
+      ${[['Sotuvlar', '+214%', '30 kun ichida'], ['Javoblar', '+180%', 'avtomatik javob'], ['Yangi mijozlar', '+3.4×', 'takroriy xarid'], ['Javob vaqti', '−82%', '6 soat → 9 daqiqa']].map((k) => `<div class="ba-kpi reveal"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('')}
     </div>
   </section>
 
@@ -1756,7 +1815,49 @@ function bindLanding() {
   });
   const run = document.getElementById('demo-run');
   if (run) run.onclick = () => runDemo();
+  const side = document.getElementById('mock-side'), mmain = document.getElementById('mock-main');
+  if (side && mmain) {
+    side.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mock]');
+      if (!btn) return;
+      side.querySelectorAll('.mi').forEach((m) => m.classList.toggle('on', m === btn));
+      mmain.classList.remove('swap');
+      void mmain.offsetWidth;
+      mmain.innerHTML = mockMain(btn.dataset.mock);
+      mmain.classList.add('swap');
+    });
+  }
+  initGrowStats();
   initReveals();
+}
+function countTo(el) {
+  if (!el || el.dataset.done) return;
+  el.dataset.done = '1';
+  const target = parseInt(el.dataset.to, 10);
+  if (!target && target !== 0) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || !window.requestAnimationFrame) { el.textContent = String(target); return; }
+  const t0 = performance.now();
+  const step = (now) => {
+    if (!el.isConnected) return;
+    const p = Math.min(1, (now - t0) / 900);
+    el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function initGrowStats() {
+  const cards = document.querySelectorAll('.ba-card');
+  if (!cards.length) return;
+  const show = (el) => {
+    el.classList.add('in');
+    el.querySelectorAll('.ba-num[data-to]').forEach(countTo);
+  };
+  if (!('IntersectionObserver' in window)) { cards.forEach(show); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { show(en.target); io.unobserve(en.target); } });
+  }, { threshold: 0.25 });
+  cards.forEach((el) => io.observe(el));
 }
 function runDemo() {
   const steps = document.querySelectorAll('#demo-steps .demo-step');
